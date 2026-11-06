@@ -10,9 +10,22 @@ local state = require('codelllc09/add_state')
 local ns_data = require('codelllc09/no_simple_data')
 
 local function user_dir()
-  local ok, d = pcall(function() return rime_api.get_user_dir() end)
-  if ok and d and d ~= '' then return d end
-  return (os.getenv('XDG_CONFIG_HOME') or (os.getenv('HOME') .. '/.config')) .. '/ibus/rime'
+  -- librime-lua 暴露的是 get_user_data_dir（不是 get_user_dir）；後者 exists→pcall 失敗，
+  -- 會落到下面的環境變量兜底，在無 HOME 的沙箱/安卓進程裏就寫錯地方。2026-11-07 修。
+  for _, fn in ipairs({ 'get_user_data_dir', 'get_user_dir' }) do
+    if rime_api[fn] then
+      local ok, d = pcall(function() return rime_api[fn]() end)
+      if ok and d and d ~= '' then return d end
+    end
+  end
+  -- 兜底：HOME 可能不存在（模擬安卓/沙箱會剝離環境變量），nil 拼接會直接崩，
+  -- 故逐級降級，最後用相對路徑。2026-11-07 修（sim_test T1/T5 因此報 Lua autoload 失敗）。
+  local base = os.getenv('XDG_CONFIG_HOME')
+  if not base or base == '' then
+    local home = os.getenv('HOME')
+    base = (home and home ~= '') and (home .. '/.config') or '.'
+  end
+  return base .. '/ibus/rime'
 end
 
 local SPOOL = user_dir() .. '/lua/codelllc09/tools/dict_pipeline/spool_pending.txt'
