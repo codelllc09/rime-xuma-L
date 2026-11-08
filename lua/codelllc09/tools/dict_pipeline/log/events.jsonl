@@ -132,3 +132,6 @@
 {"ts": "2026-11-08T22:34:28", "actor": "cli", "action": "共用部署", "path": "installation.yaml", "detail": "Fcitx 5 經符號連結載入主倉庫後，Rime 自動更新部署中繼資料。", "tracked": false}
 {"ts": "2026-11-08T22:34:28", "actor": "cli", "action": "共用部署", "path": "user.yaml", "detail": "Fcitx 5 經符號連結載入主倉庫後，Rime 自動更新部署中繼資料。", "tracked": false}
 {"ts": "2026-11-08T23:06:26", "actor": "cli", "action": "部署", "path": "user.yaml", "detail": "Fcitx 5 重新部署純字母組稿的徐碼方案，Rime 自動更新部署中繼資料。", "tracked": false}
+{"ts": "2026-11-09T02:28:38", "actor": "gen_freq_dict.py", "action": "生成", "path": "xuma.addon.dict.yaml", "detail": "A源 24457 B源 49573 新增 1903 歧義 0 無碼 0", "tracked": false}
+{"ts": "2026-11-09T02:28:41", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "Fcitx 5 Rime 重新部署，已確認方案編譯批次結束。", "tracked": true}
+{"ts": "2026-11-09T02:31:43", "actor": "diff_report.py", "action": "生成", "path": "../tmp/詞表改動-保留同碼詞序.md", "detail": "對賬 27cbb08ef8fcada54aad223b55f69b4ae18c812b…45aa70d：新增0 注釋0 恢復0 消失0", "tracked": true}

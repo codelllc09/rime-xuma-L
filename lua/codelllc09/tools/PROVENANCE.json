@@ -89,7 +89,7 @@
           "pattern": "xuma_L.schema.yaml"
         }
       ],
-      "output_sha256": "b3d87112f5c5bd21e4e2b14e57eccef4a5cf94fb47f4ecd74907bd473e376351"
+      "output_sha256": "892cce57010f941297036cd5be05066b6864f5398df0df7e3f8a35b3e0b7bb51"
     }
   },
   "note": "生成物溯源清單：產物←生成器←輸入指紋。由 _provenance.py 維護，gen_freq_dict.py / gen_no_simple_data.py / gen_pinyin_tone.py 運行時自動刷新。不含時間戳（git 提交即時間），故同一輸入必得同一文件。",

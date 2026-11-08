@@ -35,6 +35,8 @@ import sys
 import tempfile
 import datetime
 
+from gen_freq_dict import is_sortable_phrase, read_order_rules, resolve_order
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 RIME = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 FREQ = os.path.join(HERE, 'dict_pipeline')
@@ -129,20 +131,6 @@ def load_handpicked():
     return add | drop
 
 
-def load_overrides():
-    """返回 [(lineno, words, raw)]，跳過註釋空行。"""
-    out = []
-    if not os.path.exists(OV):
-        return out
-    for i, l in enumerate(io.open(OV, encoding='utf-8'), 1):
-        body = l.split('#')[0].strip()
-        if not body:
-            continue
-        ws = [w for w in re.split(r'\s*>\s*', body) if w]
-        out.append((i, ws, l.rstrip('\n')))
-    return out
-
-
 # ── 校驗層 ──────────────────────────────────────────────────────
 def check_order(code, seq, groups, words):
     """校驗一次次序意願。返回 (ok, 錯誤列表, 警告列表)。"""
@@ -212,27 +200,32 @@ def check_order(code, seq, groups, words):
     return True, err, warn
 
 
-def existing_conflicts(seq):
-    """找出與本次意願共享任一词的既有裁定行（這些行會被移除後重寫）。"""
-    hits = []
-    for ln, ws, raw in load_overrides():
-        if set(ws) & set(seq):
-            hits.append((ln, raw))
-    return hits
+def _conflicting_rules(code, seq, rules):
+    # 調序以碼組為界。另一碼組即使有同一詞，也有獨立的裁定。
+    _, wordcodes = load_dict()
+    wanted = set(seq)
+    for rule in rules:
+        if not wanted.intersection(rule.words):
+            continue
+        codes = _sortable_codes(rule.words, wordcodes)
+        if resolve_order(rule, codes)[0] == code:
+            yield rule
+
+
+def existing_conflicts(code, seq):
+    """找出同碼組內與本次意願共享詞的舊裁定。"""
+    return [(rule.line, rule.raw) for rule in _conflicting_rules(code, seq, read_order_rules(OV))]
 
 
 # ── 寫入層 ──────────────────────────────────────────────────────
 def write_override(code, seq, note=''):
-    """先把共享詞的舊裁定行移除，再追加新行（附註釋）。原子替換。"""
+    """以原子替換寫入新裁定，同時移除有衝突的舊裁定及其碼組註釋。"""
     lines = io.open(OV, encoding='utf-8').read().splitlines(True) if os.path.exists(OV) else []
-    killed = {ln for ln, _ in existing_conflicts(seq)}
-    # 同時清掉該碼的歷史注釋頭：只殺行不殺頭，會留下成堆空「調序」標題
-    # （同一碼調三次就有三個空標題）。頭與行一起清，寫入才冪等。
-    hdr = re.compile(r'^#\s+\d{4}-\d{2}-\d{2}\s+' + re.escape(code)
-                     + r'\s+調序（wishd')
+    conflicts = list(_conflicting_rules(code, seq, read_order_rules(OV)))
+    killed = {line for rule in conflicts for line in (rule.line, rule.header_line)}
     kept, blank = [], 0
     for i, l in enumerate(lines, 1):
-        if i in killed or hdr.match(l):
+        if i in killed:
             continue
         if not l.strip():
             blank += 1
@@ -250,7 +243,7 @@ def write_override(code, seq, note=''):
     with io.open(tmp, 'w', encoding='utf-8') as f:
         f.write(''.join(kept) + ''.join(add))
     os.replace(tmp, OV)
-    return len(killed)
+    return len(conflicts)
 
 
 def parse_seq(text):
@@ -496,76 +489,36 @@ def suspicious(groups, hp, limit=40):
 
 
 # ── 裁定索引：哪些碼位被人工動過次序 ────────────────────────────
-def override_index():
-    """返回 {code: {'line': 行號, 'words': [...], 'satisfied': bool}}。
+def _sortable_codes(words, wordcodes):
+    return {word: {code for code in wordcodes.get(word, ()) if is_sortable_phrase(word, code)}
+            for word in words}
 
-    「調過詞頻」的唯一權威記錄就是 manual_overrides.txt——不管是在網頁、CLI
-    還是手改檔案寫進去的，都算。判定是否已滿足用詞典現序（= 上次管道生效的結果）。
-    """
-    groups, wc = load_dict()
+
+def override_index():
+    """以碼組索引目前的裁定及其生效狀態。"""
     out = {}
-    for ln, ws, raw in load_overrides():
-        if not all(w in wc for w in ws):
-            continue
-        shared = set.intersection(*[wc[w] for w in ws])
-        if not shared:
-            continue
-        for code in shared:
-            ranked = [r[0] for r in sorted(groups[code],
-                      key=lambda r: -(int(r[1]) if r[1].isdigit() else 0))]
-            idx = {w: ranked.index(w) for w in ws if w in ranked}
-            ok = all(idx[ws[i]] < idx[ws[i + 1]]
-                     for i in range(len(ws) - 1) if ws[i] in idx and ws[i + 1] in idx)
-            out.setdefault(code, {'line': ln, 'words': ws, 'satisfied': ok,
-                                  'valid': all(len(w) >= 2 for w in ws)})
+    for row in reversed(list_overrides()['rows']):
+        code = row['code']
+        if code:
+            out.setdefault(code, {'line': row['line'], 'words': row['active_words'],
+                                  'satisfied': row['status'] == 'ok',
+                                  'valid': row['status'] != 'invalid'})
     return out
 
 
-_OVHDR = re.compile(r'^#\s+\d{4}-\d{2}-\d{2}\s+([0-9a-zA-Z]+)\s+調序')
-
-
 def list_overrides():
-    """已調序的碼：一行裁定一條，按行號倒序（最近寫的在前）。
-
-    碼優先取裁定上方的注釋頭（`# 日期 碼 調序（wishd）`）；手寫無頭的行再退回
-    「該行在 override_index 裏對應的碼」。這樣連無效裁定（含單字、簡碼組）也會
-    現形——否則它們會從清單裏憑空消失，人只看得到「有效」的那幾條。
-    """
+    """保留原裁定，並用現役詞典的行序判定可調成員及生效狀態。"""
     groups, wc = load_dict()
-    ov = override_index()
-    by_line = {d['line']: c for c, d in ov.items()}
-    rows, cur = [], None
-    if not os.path.exists(OV):
-        return {'rows': [], 'counts': {'total': 0, 'ok': 0, 'pending': 0, 'invalid': 0}}
-    for i, l in enumerate(io.open(OV, encoding='utf-8'), 1):
-        m = _OVHDR.match(l)
-        if m:
-            cur = m.group(1).lower()
-            continue
-        body = l.split('#')[0].strip()
-        if not body:
-            continue
-        ws = [w for w in re.split(r'\s*>\s*', body) if w]
-        code = cur or by_line.get(i, '')
-        why = ''
-        if len(ws) < 2:
-            why = '至少要兩個詞'
-        elif any(len(w) == 1 for w in ws):
-            why = '含單字（單字區逐字節繼承）'
-        elif code and len(code) < 4:
-            why = '簡碼組不參與調頻'
-        elif not code:
-            why = '碼不明'
-        elif code not in groups:
-            why = '查無此碼'
-        elif any(w not in wc for w in ws):
-            why = '有詞不在庫'
-        elif set.intersection(*[wc[w] for w in ws]) == set() or code not in set.intersection(*[wc[w] for w in ws]):
-            why = '詞與碼不同組'
-        status = 'invalid' if why else ('ok' if ov.get(code, {}).get('satisfied') else 'pending')
-        rows.append({'code': code, 'words': ws, 'line': i,
-                     'raw': body, 'status': status, 'why': why})
-        cur = None
+    rows = []
+    for rule in read_order_rules(OV):
+        code, active, why = resolve_order(rule, _sortable_codes(rule.words, wc))
+        omitted = [word for word in rule.words if word not in active]
+        ordered = list(dict.fromkeys(word for word, *_ in groups.get(code, ()) if word in active))
+        status = 'invalid' if why else ('ok' if ordered == active else 'pending')
+        if omitted and not why:
+            why = '已略過 ' + '、'.join(omitted)
+        rows.append({'code': code, 'words': rule.words, 'active_words': active,
+                     'line': rule.line, 'raw': rule.raw.strip(), 'status': status, 'why': why})
     rows.sort(key=lambda r: -r['line'])
     counts = {'total': len(rows),
               'ok': sum(1 for r in rows if r['status'] == 'ok'),
@@ -768,13 +721,17 @@ def pending():
     cur = {'overrides_sha': _sha(OV), 'handpicked_sha': _sha(HP), 'dict_sha': _sha(DICT)}
     dirty_ov = st.get('overrides_sha') not in (None, cur['overrides_sha'])
     dirty_hp = st.get('handpicked_sha') not in (None, cur['handpicked_sha'])
+    spool = load_spool()
+    order_repairs = sum(row['status'] == 'pending' and len(row['active_words']) < len(row['words'])
+                        for row in list_overrides()['rows'])
     return {
-        'spool': load_spool(),
+        'spool': spool,
         'overrides_changed': dirty_ov,
         'handpicked_changed': dirty_hp,
+        'order_repairs': order_repairs,
         'first_run': not st,
-        'fingerprint': f"{cur['overrides_sha']}:{cur['handpicked_sha']}:{_sha(SPOOL)}",
-        'count': len(load_spool()) + int(dirty_ov) + int(dirty_hp),
+        'fingerprint': f"{cur['overrides_sha']}:{cur['handpicked_sha']}:{cur['dict_sha']}:{_sha(SPOOL)}",
+        'count': len(spool) + int(dirty_ov) + int(dirty_hp) + order_repairs,
     }
 
 
@@ -809,7 +766,7 @@ def do_order(args):
         return 1
 
     print(f'\n目標次序：{" > ".join(seq)}')
-    hits = existing_conflicts(seq)
+    hits = existing_conflicts(code, seq)
     if hits:
         print(f'將取代 {len(hits)} 條既有裁定：')
         for ln, raw in hits:
@@ -962,15 +919,12 @@ def main():
         return 0
 
     if cmd == 'overrides':
-        for ln, ws, raw in load_overrides():
-            bad = [w for w in ws if w not in words]
-            shared = (set.intersection(*[words[w] for w in ws])
-                      if not bad else set())
-            flag = '✓' if shared else '✗'
-            note = '' if shared or bad else '（無共同碼組）'
-            if bad:
-                note += f'（未入庫：{bad}）'
-            print(f'  {flag} 第{ln}行 {raw.strip()}{note}')
+        labels = {'ok': '生效', 'pending': '待重跑', 'invalid': '無效'}
+        for row in list_overrides()['rows']:
+            status = labels[row['status']]
+            order = ' > '.join(row['active_words']) or row['raw']
+            note = f"（{row['why']}）" if row['why'] else ''
+            print(f"  {status} 第{row['line']}行 {order}{note}")
         return 0
 
     sys.exit(f'未知子命令：{cmd}（試 -h）')

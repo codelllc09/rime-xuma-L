@@ -1,5 +1,5 @@
 # encoding: utf-8
-# ★★★ 徐碼·L 詞典（詞頻重排＋補詞版）生成於 2026-11-05，工具：lua/codelllc09/tools/gen_freq_dict.py（可重跑複現）
+# ★★★ 徐碼·L 詞典（詞頻重排＋補詞版）生成於 2026-11-09，工具：lua/codelllc09/tools/gen_freq_dict.py（可重跑複現）
 #
 # ── 條目構成（自舉式：以本表現狀為基準增量演進；字碼屬靜態資產，僅經手動編輯本表修改）──
 #   淵源（2026-09-07 首建自下列三表，現存檔於 legacy/ 僅作審計基準）：
@@ -58,7 +58,7 @@
 # 本文檔中簡體詞語移至cizusimp，近四萬九千條（現已移除）
 ---
 name: "xuma_L"
-version: "freq.2026-11-05"
+version: "freq.2026-11-09"
 sort: original
 # import_tables 已移除：cizutrad/extended 全量併入本表（詞頻重排版）
   
@@ -104331,8 +104331,8 @@ $脑袋	st	22800000
 期權	hsih	3730
 花街柳巷	hsih	52
 擴展	fwdh	33299
-完美	wgxj	79900
-定義	wgxj	42473
+定義	wgxj	79900
+完美	wgxj	42473
 會長	ugez	42355
 師長	ugez	12653
 還會	mgug	5079
@@ -105909,10 +105909,10 @@ $脑袋	st	22800000
 永恒	zoue	17411
 好轉	cbjg	23034
 社團	wjng	11661
-與會	ugug	24518
-愈合	ugug	13007
-會合	ugug	7232
-會師	ugug	3848
+會合	ugug	24518
+會師	ugug	13007
+與會	ugug	7232
+愈合	ugug	3848
 合會	ugug	187
 師命	ugug	122
 劇院	lgbw	21215
@@ -110648,9 +110648,9 @@ $脑袋	st	22800000
 # 名氣	qopx	5443
 守護	wiyh	16939
 動輒	rkjh	3617
-没用	zqsy	26725
-沿用	zqsy	10157
-盜用	zqsy	3852
+沿用	zqsy	26725
+盜用	zqsy	10157
+没用	zqsy	3852
 失調	pwys	11588
 晝夜	boyt	12350
 賣場	jmjk	1366
@@ -127094,9 +127094,9 @@ $脑袋	st	22800000
 三緘其口	iaho	933
 引號	dkoj	1082
 引号	dkoj	1082
-比價	vbte	5200
-比值	vbte	4501
-鍵值	vbte	1891
+比值	vbte	5200
+鍵值	vbte	4501
+比價	vbte	1891
 銀價	vbte	982
 三權分立	iity	89
 三天兩頭	ifgg	1649

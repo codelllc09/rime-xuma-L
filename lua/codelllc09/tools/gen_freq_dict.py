@@ -15,6 +15,7 @@ gen_freq_dict.py — 徐碼詞頻重排流水線（生成新詞典副本 + dry-r
 """
 import re, sys, os, datetime
 from collections import defaultdict
+from typing import NamedTuple
 
 RIME = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 FREQ = os.path.join(os.path.dirname(__file__), 'dict_pipeline')
@@ -35,6 +36,61 @@ def is_hanzi(ch):
     return (0x4E00 <= o <= 0x9FFF or 0x3400 <= o <= 0x4DBF or      # BMP+ExtA
             0x20000 <= o <= 0x2FFFF or 0x30000 <= o <= 0x3FFFF or  # ExtB..ExtG
             0xF900 <= o <= 0xFAFF)                                  # 兼容表意
+
+def is_sortable_phrase(text, code):
+    return len(text) >= 2 and len(code) == 4 and CODE_RE.fullmatch(code) and all(map(is_hanzi, text))
+
+
+class OrderRule(NamedTuple):
+    line: int
+    header_line: int | None
+    code: str
+    words: list[str]
+    raw: str
+
+
+_ORDER_HEADER = re.compile(r'^#\s+\d{4}-\d{2}-\d{2}\s+([0-9a-zA-Z]+)\s+調序')
+
+
+def read_order_rules(path):
+    if not os.path.exists(path):
+        return
+    header_line, code = None, ''
+    with open(path, encoding='utf-8') as file:
+        for line, raw in enumerate(file, 1):
+            header = _ORDER_HEADER.match(raw)
+            if header:
+                header_line, code = line, header[1].lower()
+                continue
+            body = raw.split('#', 1)[0].strip()
+            if body:
+                words = [word for word in re.split(r'\s*>\s*', body) if word]
+                yield OrderRule(line, header_line, code, words, raw.rstrip('\n'))
+                header_line, code = None, ''
+
+
+def resolve_order(rule, codes_by_word):
+    """在原碼組內保留有效成員。無碼的舊裁定只在全員有唯一共碼時自動辨認。"""
+    words, code = rule.words, rule.code
+    if len(words) < 2 or len(set(words)) != len(words):
+        return code, [], '格式不符或有重複詞'
+    codes = [codes_by_word.get(word, set()) for word in words]
+    if not code:
+        available = [options for options in codes if options]
+        if len(available) < 2:
+            possible = set.union(*available) if available else set()
+            if len(possible) != 1:
+                return '', [], '不足兩個可調序的詞'
+            return possible.pop(), [word for word, options in zip(words, codes) if options], '同碼組不足兩個可調序的詞'
+        shared = set.intersection(*codes)
+        if len(shared) != 1:
+            return '', [], '舊裁定缺少明確編碼'
+        code = shared.pop()
+    if len(code) != 4 or not CODE_RE.fullmatch(code):
+        return code, [], '只對四碼詞組調序'
+    active = [word for word, options in zip(words, codes) if code in options]
+    return code, active, '同碼組不足兩個可調序的詞' if len(active) < 2 else ''
+
 
 def load_dict_yaml(path):
     """返回 (header_lines, entries)；entry=(line_no, text, code, weight_str, raw_line)"""
@@ -506,15 +562,7 @@ def main():
     SRC = {'m': 0, 'c': 1, 'e': 2, 'a': 3}
     def classify(text, code):
         """'keep'=不動 'sort'=參與重排 'append'=併入尾區"""
-        if not text:
-            return 'keep'   # 註釋/空行/頭尾界碑：原位原樣輸出
-        if not CODE_RE.match(code) or len(code) < 4:
-            return 'keep'
-        if len(text) == 1:
-            return 'keep'
-        if not all(is_hanzi(c) for c in text):
-            return 'keep'
-        return 'sort'
+        return 'sort' if is_sortable_phrase(text, code) else 'keep'
 
     # ---- 手收詞標記解析（# [手收·勿刪·分組] 詞形 → 綁定下一行詞條）----
     import re as _re2
@@ -558,10 +606,10 @@ def main():
     stat = defaultdict(int, {'variant': 0, 'miss': 0, 'manual': 0, 'nocorpus': 0, 'hit_any': 0})
     stat['per_src'] = defaultdict(lambda: defaultdict(lambda: 0))
     stat['per_letter'] = defaultdict(int)
-    OVERRIDES = {}   # 詞 -> 覆蓋頻分（manual_overrides.txt 交換法）
-    def freq_of(text):
-        if text in OVERRIDES:
-            return OVERRIDES[text], 'manual', t2s(text)
+    override_scores = {}   # (碼, 詞) → 人工覆蓋頻分
+    def freq_of(text, code=None):
+        if (code, text) in override_scores:
+            return override_scores[code, text], 'manual', t2s(text)
         s = t2s(text)
         sc, tag = score_of(s)
         if sc is None:
@@ -594,7 +642,7 @@ def main():
 
     def key_of(src, e):
         ln, text, code, w, raw = e
-        f, tag, simp = freq_of(text)
+        f, tag, simp = freq_of(text, code)
         oldw = int(w) if w and w.isdigit() else 0
         stat[tag] += 1
         stat['per_src'][src][tag] += 1
@@ -607,57 +655,6 @@ def main():
             return (0, -f, -oldw, SRC[src], ln), f, simp
         else:
             return (1, 0, -oldw, SRC[src], ln), None, simp
-
-    # ---- 人工次序覆蓋（manual_overrides.txt：A > B，交換頻分，僅同碼組內生效）----
-    ov_path = os.path.join(FREQ, 'manual_overrides.txt')
-    n_ov = 0
-    if os.path.exists(ov_path):
-        word2codes = defaultdict(set)
-        for _c, _es in m_sort.items():
-            for _e in _es: word2codes[_e[1]].add(_c)
-        for _c, _ts in merge.items():
-            for _s, _i, _e in _ts: word2codes[_e[1]].add(_c)
-        for line in open(ov_path, encoding='utf-8'):
-            line = line.split('#')[0].strip()
-            if not line: continue
-            ws = [w for w in re.split(r'\s*>\s*', line) if w]
-            if len(ws) < 2 or len(set(ws)) != len(ws):
-                print(f'[overrides] 格式忽略: {line}'); continue
-            if not all(word2codes.get(w) for w in ws) or not set.intersection(*[word2codes[w] for w in ws]):
-                print(f'[overrides] 非同碼或未入庫，跳過: {line}'); continue
-            if len(ws) == 2:
-                a, b = ws
-                fa, fb = freq_of(a)[0], freq_of(b)[0]
-                # 手收詞在詞典裏不帶權重，freq_of 回 None。多詞「名次」語法本就把
-                # None 視爲最低，兩詞「交換」語法卻整條跳過——結果「把某個手收詞
-                # 提到某詞之前」永遠應用不了（rkos 重跑 > 香吻 即此例）。
-                # 改爲：無頻分者以「對方分 -1e-3」的名義值參與比較，交換後它落在
-                # 對方正上方，對方只微降 0.001，不擾動同組其餘詞。
-                _f = lambda x: 'None' if x is None else f'{x:.2f}'
-                if fa is None and fb is None:
-                    print(f'[overrides] 兩詞皆無頻分，跳過: {a} > {b}'); continue
-                fa_v = (fb - 1e-3) if fa is None else fa
-                fb_v = (fa - 1e-3) if fb is None else fb
-                if fa_v >= fb_v:
-                    print(f'[overrides] 已滿足次序: {a} > {b}'); continue
-                OVERRIDES[a] = fb_v + 1e-9   # ε 防同分
-                OVERRIDES[b] = fa_v
-                n_ov += 1
-                print(f'[overrides] 生效: {a}({_f(fa)} ↔ {_f(fb)}){b}')
-            else:
-                # 名次語法：成員現有分數按目標名次重排（None 視爲最低，低於全體真分-0.01 處合成遞減）
-                scs = [freq_of(w)[0] for w in ws]
-                if all(scs[i] is not None and scs[i] > scs[i+1] for i in range(len(scs) - 1)):
-                    print(f'[overrides] 已滿足次序: {line}'); continue
-                real = sorted([x for x in scs if x is not None], reverse=True)
-                floor = (real[-1] - 0.01) if real else -7.0
-                pool = real + [floor - i * 1e-3 for i in range(len(ws) - len(real))]
-                pool.sort(reverse=True)
-                for i, w in enumerate(ws):
-                    OVERRIDES[w] = pool[i] + (len(ws) - i) * 1e-9
-                n_ov += 1
-                print(f'[overrides] 名次生效: {" > ".join(ws)}（分 {" > ".join(f"{p:.2f}" for p in pool)}）')
-    print(f'人工次序覆蓋 {n_ov} 條')
 
     # ---- 補詞階段：上游差集 + jieba 直筛 → s2t → 繁體形新增詞 ----
     s2t_make, s2t_phrase, _sc = load_s2t()
@@ -860,6 +857,67 @@ def main():
     for idx, (trad, (code, disp, srctag)) in enumerate(addon_sorted):
         raw = f'{trad}\t{code}\t{disp}' if disp else f'{trad}\t{code}'
         merge[code].append(('a', idx, (idx, trad, code, disp, raw)))
+    # ---- 人工次序覆蓋：以套用棄用後、補詞也已併入的同碼組爲準 ----
+    def is_live(entry):
+        _, word, code, _, _ = entry
+        return word not in hp_drop and (word, code) not in hp_drop_ent
+
+    rules = list(read_order_rules(os.path.join(FREQ, 'manual_overrides.txt')))
+    order_words = {word for rule in rules for word in rule.words}
+    codes_by_word = defaultdict(set)
+    for code, entries in m_sort.items():
+        for entry in entries:
+            if entry[1] in order_words and is_live(entry):
+                codes_by_word[entry[1]].add(code)
+    for code, entries in merge.items():
+        for _, _, entry in entries:
+            word = entry[1]
+            if word in order_words and is_live(entry) and is_sortable_phrase(word, code):
+                codes_by_word[word].add(code)
+
+    n_ov = 0
+    for rule in rules:
+        code, ws, why = resolve_order(rule, codes_by_word)
+        if why:
+            print(f'[overrides] 跳過第 {rule.line} 行（{code or "碼不明"}）：{why}')
+            continue
+        if ws != rule.words:
+            omitted = '、'.join(word for word in rule.words if word not in ws)
+            print(f'[overrides] {code} 略過 {omitted}，保留 {" > ".join(ws)}')
+        if len(rule.words) == 2:
+            a, b = ws
+            fa, fb = freq_of(a, code)[0], freq_of(b, code)[0]
+            # 手收詞在詞典裏不帶權重，freq_of 回 None。多詞「名次」語法本就把
+            # None 視爲最低，兩詞「交換」語法卻整條跳過——結果「把某個手收詞
+            # 提到某詞之前」永遠應用不了（rkos 重跑 > 香吻 即此例）。
+            # 改爲：無頻分者以「對方分 -1e-3」的名義值參與比較，交換後它落在
+            # 對方正上方，對方只微降 0.001，不擾動同組其餘詞。
+            _f = lambda x: 'None' if x is None else f'{x:.2f}'
+            if fa is None and fb is None:
+                print(f'[overrides] 兩詞皆無頻分，跳過: {a} > {b}'); continue
+            fa_v = (fb - 1e-3) if fa is None else fa
+            fb_v = (fa - 1e-3) if fb is None else fb
+            if fa_v > fb_v:
+                print(f'[overrides] 已滿足次序: {a} > {b}'); continue
+            override_scores[code, a] = fb_v + 1e-9   # ε 防同分
+            override_scores[code, b] = fa_v
+            n_ov += 1
+            print(f'[overrides] 生效: {a}({_f(fa)} ↔ {_f(fb)}){b}')
+        else:
+            # 名次語法：成員現有分數按目標名次重排（None 視爲最低，低於全體真分-0.01 處合成遞減）
+            scs = [freq_of(w, code)[0] for w in ws]
+            if all(scs[i] is not None and scs[i] > scs[i+1] for i in range(len(scs) - 1)):
+                print(f'[overrides] 已滿足次序: {" > ".join(ws)}'); continue
+            real = sorted([x for x in scs if x is not None], reverse=True)
+            floor = (real[-1] - 0.01) if real else -7.0
+            pool = real + [floor - i * 1e-3 for i in range(len(ws) - len(real))]
+            pool.sort(reverse=True)
+            for i, w in enumerate(ws):
+                override_scores[code, w] = pool[i] + (len(ws) - i) * 1e-9
+            n_ov += 1
+            print(f'[overrides] 名次生效: {" > ".join(ws)}（分 {" > ".join(f"{p:.2f}" for p in pool)}）')
+    print(f'人工次序覆蓋 {n_ov} 條')
+
     # 審計文件（忽略區產物：寫前取摘要，寫後僅在真變動時留痕，防每次運行刷屏）
     import sys as _sys
     _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -939,9 +997,9 @@ def main():
             # 錨點行：整組在此輸出。錨點詞自身被棄用也照常輸出倖存組員，
             # 防整組連坐失蹤（2026-11-05 疊詞精簡實測：僅僅 thth 棄用曾連坐僅供）
             group = [(key_of('m', x), x, 'm') for x in m_sort[code]
-                     if x[1] not in hp_drop and (x[1], x[2]) not in hp_drop_ent]
+                     if is_live(x)]
             group += [(key_of(s, x), x, s) for s, idx, x in merge[code]
-                      if x[1] not in hp_drop and (x[1], x[2]) not in hp_drop_ent]
+                      if is_live(x)]
             group.sort(key=lambda t: t[0][0])
             old_order = [x[1] for x in m_sort[code]]
             new_order = [g[1][1] for g in group]
@@ -975,7 +1033,7 @@ def main():
     tail_lines.append('# ===== 併入區：cizutrad/extended 條目（主表無同碼詞組，按碼序）=====')
     for c in tail_codes:
         group = [(key_of(s, x), x, s) for s, idx, x in merge[c]
-                 if x[1] not in hp_drop and (x[1], x[2]) not in hp_drop_ent]
+                 if is_live(x)]
         group.sort(key=lambda t: t[0][0])
         for keytuple, x, s in group:
             f = keytuple[1]

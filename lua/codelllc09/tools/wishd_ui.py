@@ -92,15 +92,11 @@ def run_apply(no_deploy=False):
 
 # ── API ─────────────────────────────────────────────────────────
 def api_group(code):
-    groups, wc = wishd.load_dict()
+    groups, _ = wishd.load_dict()
     hp = wishd.load_handpicked()
     code = code.lower()
     rows = groups.get(code, [])
-    ovs = []
-    for ln, ws, raw in wishd.load_overrides():
-        shared = set.intersection(*[wc.get(w, set()) for w in ws]) if ws else set()
-        if code in shared:
-            ovs.append({'line': ln, 'words': ws, 'raw': raw.strip()})
+    ovs = [row for row in wishd.list_overrides()['rows'] if row['code'] == code]
     return {'code': code, 'exists': bool(rows),
             'members': [{'w': w, 'wt': wt, 'line': ln, 'hp': w in hp,
                          'tag': (t or '').lstrip('# ')} for w, wt, ln, t in rows],
@@ -403,7 +399,7 @@ def api_order(payload):
     groups, wc = wishd.load_dict()
     ok, err, warn = wishd.check_order(code, seq, groups, wc)
     conf = [{'line': ln, 'raw': raw.strip()}
-            for ln, raw in wishd.existing_conflicts(seq)] if ok else []
+            for ln, raw in wishd.existing_conflicts(code, seq)] if ok else []
     cur = [w for w, *_ in groups.get(code, [])]
     return {'ok': ok, 'errors': err, 'warnings': warn, 'conflicts': conf,
             'current': cur, 'currentFiltered': [w for w in cur if w in seq], 'target': seq}
@@ -1408,7 +1404,7 @@ function renderGroup(d){
   const maxW=Math.max(1,...ws);
   const sumW=ws.reduce((a,b)=>a+b,0);
   $('#gtitle').textContent=d.exists?`碼組 ${d.code}`:`碼組 ${d.code}（不存在）`;
-  const ovWords=new Set(); (d.overrides||[]).forEach(o=>o.words.forEach(w=>ovWords.add(w)));
+  const ovWords=new Set(); (d.overrides||[]).forEach(o=>o.active_words.forEach(w=>ovWords.add(w)));
 
   if(d.members.length){
     const top=ws[0]||0, second=ws[1]||0;
@@ -1482,7 +1478,8 @@ function renderGroup(d){
   $('#ovs').innerHTML=d.overrides.length
     ? '<h2 style="margin:14px 0 6px">既有裁定</h2>'+d.overrides.map(o=>
         '<div class="pill" style="margin:3px 4px 0 0"><span class="mono">第'+o.line+'行</span> '
-        +esc(o.raw)+'</div>').join('') : '';
+        +esc(o.active_words.length>=2?o.active_words.join(' › '):o.raw)
+        +(o.why?' <span class="mono">'+esc(o.why)+'</span>':'')+'</div>').join('') : '';
 }
 function reorder(){SEQ=[...$('#rows').children].filter(t=>t.dataset.w).map(t=>t.dataset.w);}
 
@@ -1691,9 +1688,9 @@ function loadOverrides(){
       +((d.rows||[]).length?d.rows.map(r=>{
         const col=r.status==='ok'?'var(--ok)':r.status==='pending'?'var(--warn)':'var(--err)';
         const tag=r.status==='ok'?'生效':r.status==='pending'?'待重跑':'無效';
-        return `<div class="ovrow clickable" data-c="${esc(r.code)}" title="${esc(r.why||'')}">
+        return `<div class="ovrow clickable" data-c="${esc(r.code)}" title="${esc(r.raw)}">
           <code>${esc(r.code||'?')}</code>
-          <span style="flex:1">${esc(r.words.join(' › '))}</span>
+          <span style="flex:1">${esc((r.active_words.length>=2?r.active_words:r.words).join(' › '))}</span>
           <span style="color:${col};font-size:12px">${tag}${r.why?'·'+esc(r.why):''}</span>
           <span class="mono" style="color:var(--fg-faint);font-size:12px">行 ${r.line}</span></div>`;
       }).join(''):'<div class="empty">還沒調過序</div>');
@@ -1988,7 +1985,9 @@ function refreshPending(){
     if(p.handpicked_changed)f.push('手收清單');
     if(f.length) h+='<div style="color:var(--warn);margin-top:8px">⚠ '+f.join('、')
         +' 已改動，尚未重跑管道</div>';
-    if(!p.spool.length&&!f.length) h+='<div style="color:var(--fg-faint)">沒有待應用的變更</div>';
+    if(p.order_repairs) h+='<div style="color:var(--warn);margin-top:8px">'
+      +p.order_repairs+' 條舊裁定待重新套用</div>';
+    if(!p.count) h+='<div style="color:var(--fg-faint)">沒有待應用的變更</div>';
     $('#pend').innerHTML=h;
     $('#apply').disabled=!p.count;
   });
@@ -2002,6 +2001,7 @@ $('#apply').onclick=()=>{
     if(p.spool.length) li.push('暫存詞 '+p.spool.length+' 個併入手收清單：<b>'+esc(p.spool.join('、'))+'</b>');
     if(p.overrides_changed) li.push('次序裁定已改動，重跑詞頻管道');
     if(p.handpicked_changed) li.push('手收清單已改動，重跑詞頻管道');
+    if(p.order_repairs) li.push('重新套用 '+p.order_repairs+' 條舊裁定，保留仍在原碼組的詞序');
     $('#dlgsum').innerHTML='<ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
     $('#dlginput').value=''; $('#dlgok').disabled=true; $('#dlgerr').textContent='';
     $('#dlg').showModal(); $('#dlginput').focus();
