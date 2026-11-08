@@ -829,48 +829,20 @@ def do_order(args):
 
 
 def do_apply(args, log=print):
-    """跑管道 → 44 碼閘門 → 部署。暫存有詞時走 handpick_commit.sh（與 /add 同一條路，
-    含 spool→handpicked 的校驗與 flock）。
-
-    二次確認在本函數之外：CLI 要 --yes，Web 要一次性 token。此處只負責執行。
-    """
-    no_deploy = '--no-deploy' in args
-    p = pending()
-    if p['spool']:
-        log(f'① 暫存有 {len(p["spool"])} 詞 → 走 handpick_commit（含管道與閘門）……')
-        r = subprocess.run(['bash', os.path.join(HERE, 'handpick_commit.sh')],
-                           cwd=HERE, capture_output=True, text=True)
-        log('\n'.join(r.stdout.splitlines()[-25:]) or '(無輸出)')
-        if r.returncode != 0:
-            log(r.stderr[-800:])
-            return r.returncode
-        mark_applied()
-        log('完成（暫存已併入手收清單並部署）')
-        return 0
-    log('① 重跑詞頻管道……')
-    r = subprocess.run([sys.executable, os.path.join(HERE, 'gen_freq_dict.py')],
-                       cwd=HERE, capture_output=True, text=True)
-    log('\n'.join([l for l in r.stdout.splitlines()
-                    if l.startswith('[overrides') or '寫出' in l][-12:]))
-    if r.returncode != 0:
-        log(r.stderr[-1500:])
-        return r.returncode
-    log('② 部署前閘門：44 碼首選回歸……')
-    a = subprocess.run([sys.executable, os.path.join(HERE, 'check_acceptance.py')],
-                       cwd=HERE, capture_output=True, text=True)
-    if a.returncode != 0:
-        log('✗ 首選回歸未過，**中止部署**（詞庫已更新，git checkout 可回退）')
-        log(a.stdout[-800:])
-        return 1
-    log('✓ 通過')
-    if no_deploy:
-        mark_applied()
-        log('（--no-deploy：未部署）')
-        return 0
-    log('③ 部署（ibus restart）……')
-    subprocess.run(['ibus', 'restart'], check=False)
+    """與 /add 共用入庫、重建、驗收與部署。確認由 CLI 或 Web 呼叫端負責。"""
+    command = ['bash', os.path.join(HERE, 'handpick_commit.sh'), '--apply']
+    if '--no-deploy' in args:
+        command.append('--no-deploy')
+    log('重跑詞頻管道並驗收……')
+    result = subprocess.run(command, cwd=HERE, capture_output=True, text=True,
+                            env={**os.environ, 'RIME_PYTHON': sys.executable})
+    if result.stdout:
+        log('\n'.join(result.stdout.splitlines()[-25:]))
+    if result.returncode != 0:
+        if result.stderr:
+            log(result.stderr[-1500:])
+        return result.returncode
     mark_applied()
-    log('完成')
     return 0
 
 

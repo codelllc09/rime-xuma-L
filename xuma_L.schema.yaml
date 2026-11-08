@@ -206,9 +206,6 @@ translator:
   enable_encoder: true
   encode_commit_history: false  # 对连续上屏的词自动成词
   max_phrase_length: 5  # 自动成词的最大词长
-  preedit_format:
-    - 'xform/^([a-z]*)$/$1\t(\U$1\E)/'
-    - "xlit|ABCDEFGHIJKLMNOPQRSTUVWXYZ|糸阝女尸王扌石艹木土日虫山目口⺮魚禾月亻忄金宀火言氵|"
 
 history:
   input: dl
