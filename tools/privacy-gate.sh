@@ -5,7 +5,7 @@
 # 此前这类检查全靠人记得跑 privacy-scrub skill ——而实测「人记得」等于「很少跑」
 # （本仓库曾连续 45 个提交未经隐私扫描）。
 #
-# 设计：调用 privacy-scrub 的扫描器，用**仓内白名单**过滤已人工复核的命中。
+# 設計：調用 git-guard 的掃描器，用倉內白名單過濾已人工複覈的命中。
 # 白名单里不写明文 token，只写 `<kind>\t<路径子串>\t<match 的 sha256 前 12 位>\t<理由>`
 # —— 加一条 = 一次显式的、能在 git diff 里看到的决定。
 #
@@ -15,21 +15,26 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ALLOW="$ROOT/tools/privacy-allow.txt"
-SCAN="${PRIVACY_SCAN:-$HOME/.pi/agent/skills/privacy-scrub/scripts/scan_history.py}"
-
-[ -f "$SCAN" ] || { echo "− 未装 privacy-scrub 扫描器（$SCAN），跳过隐私门禁"; exit 0; }
+SCAN="${PRIVACY_SCAN:-$HOME/.pi/agent/skills/git-guard/scripts/scan_history.py}"
+if [ -z "${PRIVACY_SCAN:-}" ] && [ ! -f "$SCAN" ]; then
+  SCAN="$HOME/.pi/agent/skills/privacy-scrub/scripts/scan_history.py"
+fi
 
 if [ "${1:-}" = "--list" ]; then
   [ -f "$ALLOW" ] && cat "$ALLOW" || echo "（无白名单）"
   exit 0
 fi
+[ -f "$SCAN" ] || { echo "✗ 找不到隱私掃描器，停止推送" >&2; exit 1; }
 
 cd "$ROOT" || exit 1
-JSON="$(mktemp)"
+JSON="$(mktemp)" || exit 1
 trap 'rm -f "$JSON"' EXIT
-python3 "$SCAN" . --json >"$JSON" 2>/dev/null
-RC=$?
-if [ "$RC" = 2 ]; then echo "✗ 扫描器运行失败"; exit 1; fi
+RC=0
+timeout "${GATE_TIMEOUT:-300}" python3 "$SCAN" . --json >"$JSON" 2>/dev/null || RC=$?
+if [ "$RC" -gt 1 ]; then
+  echo "✗ 隱私掃描失敗（退出碼 $RC），停止推送" >&2
+  exit 1
+fi
 
 python3 - "$JSON" "$ALLOW" <<'PY'
 import hashlib, json, sys

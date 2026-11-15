@@ -15,72 +15,71 @@ tmp/
 bak.*/
 
 # 大數據（語料與出典字表）
-# 舊工作區切換分支後仍可能保有個人資料，遷移完成前繼續忽略。
-/lua/codelllc09/tools/
-tools/std_tables/*
+# 新舊工具目錄共用白名單，保護本機資料及舊版同文暫存。
+**/tools/std_tables/*
 # download/ 爲原始件暫存區（文本與影印大件，git 整體忽略）；
 # 收編流程：暫存區清洗 → 成果寫 std_tables 根目錄
-!tools/std_tables/download/
-tools/std_tables/download/**
-!tools/std_tables/.gitkeep
-!tools/std_tables/README.md
-!tools/std_tables/SHA256SUMS
-!tools/std_tables/official/
-tools/std_tables/official/*
-!tools/std_tables/official/*.txt
-!tools/std_tables/classics/
-tools/std_tables/classics/*
-!tools/std_tables/classics/*.txt
-tools/dict_pipeline/*
-!tools/dict_pipeline/archive/
-tools/dict_pipeline/archive/*
-!tools/dict_pipeline/corpus/
-tools/dict_pipeline/corpus/*
-!tools/dict_pipeline/corpus/.gitkeep
+!**/tools/std_tables/download/
+**/tools/std_tables/download/**
+!**/tools/std_tables/.gitkeep
+!**/tools/std_tables/README.md
+!**/tools/std_tables/SHA256SUMS
+!**/tools/std_tables/official/
+**/tools/std_tables/official/*
+!**/tools/std_tables/official/*.txt
+!**/tools/std_tables/classics/
+**/tools/std_tables/classics/*
+!**/tools/std_tables/classics/*.txt
+**/tools/dict_pipeline/*
+!**/tools/dict_pipeline/archive
+**/tools/dict_pipeline/archive/*
+!**/tools/dict_pipeline/corpus
+**/tools/dict_pipeline/corpus/*
+!**/tools/dict_pipeline/corpus/.gitkeep
 # 語料出處與復現途徑（2026-11-05 收編）
-!tools/dict_pipeline/corpus/README.md
-!tools/dict_pipeline/corpus/SHA256SUMS
+!**/tools/dict_pipeline/corpus/README.md
+!**/tools/dict_pipeline/corpus/SHA256SUMS
 # sources/ 內僅跟蹤復現兩件（手冊+腳本），語料本體仍忽略
-!tools/dict_pipeline/corpus/sources/
-tools/dict_pipeline/corpus/sources/*
-!tools/dict_pipeline/corpus/sources/BUILD.md
-!tools/dict_pipeline/corpus/sources/build_sources.py
-!tools/dict_pipeline/log/
-tools/dict_pipeline/log/*
-!tools/dict_pipeline/log/.gitkeep
+!**/tools/dict_pipeline/corpus/sources
+**/tools/dict_pipeline/corpus/sources/*
+!**/tools/dict_pipeline/corpus/sources/BUILD.md
+!**/tools/dict_pipeline/corpus/sources/build_sources.py
+!**/tools/dict_pipeline/log
+**/tools/dict_pipeline/log/*
+!**/tools/dict_pipeline/log/.gitkeep
 # 台賬與管道明細（2026-11-05 加固）：二重歷史必須自身入庫——
 # 台賬的存在理由就是「git 之外的歷史」，它若也不在 git，硬盤壞則二重歷史與 git 同歸於盡。
-!tools/dict_pipeline/log/IGNORED_CHANGES.log
-!tools/dict_pipeline/log/add_commit.log
-!tools/dict_pipeline/log/hp_removals.log
+!**/tools/dict_pipeline/log/IGNORED_CHANGES.log
+!**/tools/dict_pipeline/log/add_commit.log
+!**/tools/dict_pipeline/log/hp_removals.log
 # events.jsonl：台賬機讀孿生檔（_ledger 寫；與 TSV 同行數對賬）——必須同 TSV 一併入庫
-!tools/dict_pipeline/log/events.jsonl
+!**/tools/dict_pipeline/log/events.jsonl
 # add_debug.log 保持忽略：內含上屏原始字符（個人擊鍵），不入庫。
 # 例外：規則補丁（方案運行必需）與審定積累（長期勿失）入庫
-!tools/dict_pipeline/manual_overrides.txt
+!**/tools/dict_pipeline/manual_overrides.txt
 # 裁定輸入 rulings/（人寫，管道讀：否決閘/定案跳過/放行清單/政策檔）——2026-11-05 分區
-!tools/dict_pipeline/archive/rulings/
-tools/dict_pipeline/archive/rulings/*
+!**/tools/dict_pipeline/archive/rulings
+**/tools/dict_pipeline/archive/rulings/*
 # 審裁層說明（2026-11-05）
-!tools/dict_pipeline/archive/README.md
-!tools/dict_pipeline/archive/rulings/rejected.txt
-!tools/dict_pipeline/archive/rulings/reviewed.txt
-!tools/dict_pipeline/archive/rulings/reviewed_done.txt
+!**/tools/dict_pipeline/archive/README.md
+!**/tools/dict_pipeline/archive/rulings/rejected.txt
+!**/tools/dict_pipeline/archive/rulings/reviewed.txt
+!**/tools/dict_pipeline/archive/rulings/reviewed_done.txt
 # 機讀字形傾向（check_tendency.py 校驗）
-!tools/dict_pipeline/archive/rulings/用詞傾向.txt
+!**/tools/dict_pipeline/archive/rulings/用詞傾向.txt
 # 回歸基線（check_acceptance.py 校驗）
-!tools/dict_pipeline/archive/rulings/驗收基準.txt
+!**/tools/dict_pipeline/archive/rulings/驗收基準.txt
 # reports/（2026-11-05 收編）：TO_BE_REVIEWED 承載未轉抄批注須版本保護；
 # freq_report/addon_review 爲每輪運行快照，隨提交留審計
-!tools/dict_pipeline/archive/reports/
-tools/dict_pipeline/archive/reports/*
-!tools/dict_pipeline/archive/reports/TO_BE_REVIEWED.txt
-!tools/dict_pipeline/archive/reports/freq_report.md
-!tools/dict_pipeline/archive/reports/addon_review.txt
+!**/tools/dict_pipeline/archive/reports
+**/tools/dict_pipeline/archive/reports/*
+!**/tools/dict_pipeline/archive/reports/TO_BE_REVIEWED.txt
+!**/tools/dict_pipeline/archive/reports/freq_report.md
+!**/tools/dict_pipeline/archive/reports/addon_review.txt
 # 手收詞總表（詞庫再生種子）
-!tools/dict_pipeline/handpicked.txt
+!**/tools/dict_pipeline/handpicked.txt
 # 隱私門禁白名單（2026-11-05）：入庫才能隨 diff 審查；檔案內只存 sha256 前綴，無明文 token
-!tools/privacy-allow.txt
+!**/tools/privacy-allow.txt
 __pycache__/
 
 # 舊方案歸檔（純本機保留，不入庫）

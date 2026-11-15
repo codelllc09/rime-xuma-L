@@ -33,13 +33,16 @@ jobs:
         run: |
           python - <<'PY'
           import ast, glob, sys
+          files = sorted(glob.glob('tools/**/*.py', recursive=True))
+          if not files:
+              sys.exit('找不到工具鏈的 Python 檔案')
           bad = []
-          for f in glob.glob('lua/**/*.py', recursive=True):
+          for f in files:
               try:
                   ast.parse(open(f, encoding='utf-8').read())
               except SyntaxError as e:
                   bad.append(f'{f}: {e}')
-          print('\n'.join(bad) if bad else f'語法 OK（{len(glob.glob("lua/**/*.py", recursive=True))} 個 .py）')
+          print('\n'.join(bad) if bad else f'語法 OK（{len(files)} 個 .py）')
           sys.exit(1 if bad else 0)
           PY
 
