@@ -135,3 +135,28 @@
 {"ts": "2026-11-09T02:28:38", "actor": "gen_freq_dict.py", "action": "生成", "path": "xuma.addon.dict.yaml", "detail": "A源 24457 B源 49573 新增 1903 歧義 0 無碼 0", "tracked": false}
 {"ts": "2026-11-09T02:28:41", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "Fcitx 5 Rime 重新部署，已確認方案編譯批次結束。", "tracked": true}
 {"ts": "2026-11-09T02:31:43", "actor": "diff_report.py", "action": "生成", "path": "../tmp/詞表改動-保留同碼詞序.md", "detail": "對賬 27cbb08ef8fcada54aad223b55f69b4ae18c812b…45aa70d：新增0 注釋0 恢復0 消失0", "tracked": true}
+{"ts": "2026-11-09T15:12:25", "actor": "cli", "action": "入庫", "path": "spool_pending.txt", "detail": "處理 /add 與 Wish 共用的手收暫存。", "tracked": true}
+{"ts": "2026-11-09T15:12:28", "actor": "gen_freq_dict.py", "action": "生成", "path": "xuma.addon.dict.yaml", "detail": "A源 24457 B源 49573 新增 1904 歧義 0 無碼 0", "tracked": false}
+{"ts": "2026-11-09T15:12:32", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "Fcitx 5 Rime 重新部署，已確認方案編譯批次結束。", "tracked": true}
+{"ts": "2026-11-09T21:37:02", "actor": "wishd_ui.py", "action": "次序裁定", "path": "manual_overrides.txt", "detail": "asze: 水漂 > 水漬 > 水潭 > 醬汁 > 水汀 > 縱酒 > 漿汁 > 水河 > 水酒 > 水斗（Web UI）", "tracked": true}
+{"ts": "2026-11-09T21:39:15", "actor": "wishd_ui.py", "action": "次序裁定", "path": "manual_overrides.txt", "detail": "youg: 誤會 > 高舉 > 享譽 > 京師 > 就會 > 高師 > 塾師 > 部會 > 豪舉 > 競合 > 就與（Web UI）", "tracked": true}
+{"ts": "2026-11-09T21:40:38", "actor": "wishd_ui.py", "action": "次序裁定", "path": "manual_overrides.txt", "detail": "ytug: 效命 > 離合 > 交合 > 交會 > 六合 > 說合 > 交與 > 訟師 > 討債鬼（Web UI）", "tracked": true}
+{"ts": "2026-11-09T21:41:18", "actor": "gen_freq_dict.py", "action": "生成", "path": "xuma.addon.dict.yaml", "detail": "A源 24457 B源 49573 新增 1903 歧義 0 無碼 0", "tracked": false}
+{"ts": "2026-11-09T21:41:22", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "Fcitx 5 Rime 重新部署，已確認方案編譯批次結束。", "tracked": true}
+{"ts": "2026-11-09T21:50:07", "actor": "cli", "action": "入庫", "path": "spool_pending.txt", "detail": "處理 /add 與 Wish 共用的手收暫存。", "tracked": true}
+{"ts": "2026-11-09T21:50:10", "actor": "gen_freq_dict.py", "action": "生成", "path": "xuma.addon.dict.yaml", "detail": "A源 24457 B源 49573 新增 1904 歧義 0 無碼 0", "tracked": false}
+{"ts": "2026-11-09T21:50:13", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "Fcitx 5 Rime 重新部署，已確認方案編譯批次結束。", "tracked": true}
+{"ts": "2026-11-10T17:03:48", "actor": "cli", "action": "入庫", "path": "spool_pending.txt", "detail": "處理 /add 與 Wish 共用的手收暫存。", "tracked": true}
+{"ts": "2026-11-10T17:03:51", "actor": "gen_freq_dict.py", "action": "生成", "path": "xuma.addon.dict.yaml", "detail": "A源 24457 B源 49573 新增 1904 歧義 0 無碼 0", "tracked": false}
+{"ts": "2026-11-10T17:03:54", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "Fcitx 5 Rime 重新部署，已確認方案編譯批次結束。", "tracked": true}
+{"ts": "2026-11-10T17:47:07", "actor": "cli", "action": "入庫", "path": "spool_pending.txt", "detail": "處理 /add 與 Wish 共用的手收暫存。", "tracked": true}
+{"ts": "2026-11-10T17:47:10", "actor": "gen_freq_dict.py", "action": "生成", "path": "xuma.addon.dict.yaml", "detail": "A源 24457 B源 49573 新增 1904 歧義 0 無碼 0", "tracked": false}
+{"ts": "2026-11-10T17:47:13", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "Fcitx 5 Rime 重新部署，已確認方案編譯批次結束。", "tracked": true}
+{"ts": "2026-11-10T17:47:34", "actor": "cli", "action": "入庫", "path": "spool_pending.txt", "detail": "處理 /add 與 Wish 共用的手收暫存。", "tracked": true}
+{"ts": "2026-11-10T17:47:37", "actor": "gen_freq_dict.py", "action": "生成", "path": "xuma.addon.dict.yaml", "detail": "A源 24457 B源 49573 新增 1904 歧義 0 無碼 0", "tracked": false}
+{"ts": "2026-11-10T17:47:40", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "Fcitx 5 Rime 重新部署，已確認方案編譯批次結束。", "tracked": true}
+{"ts": "2026-11-10T17:47:59", "actor": "cli", "action": "入庫", "path": "spool_pending.txt", "detail": "處理 /add 與 Wish 共用的手收暫存。", "tracked": true}
+{"ts": "2026-11-10T17:48:02", "actor": "gen_freq_dict.py", "action": "生成", "path": "xuma.addon.dict.yaml", "detail": "A源 24457 B源 49573 新增 1904 歧義 0 無碼 0", "tracked": false}
+{"ts": "2026-11-10T17:48:05", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "Fcitx 5 Rime 重新部署，已確認方案編譯批次結束。", "tracked": true}
+{"ts": "2026-11-11T02:58:25", "actor": "cli", "action": "生成", "path": "~/Work/rime-tongwen/dist/tongwen-pkg-20261111-0258.zip", "detail": "同文部署包：manifest 10a331dc 共 1528 件", "tracked": true}
+{"ts": "2026-11-11T03:05:07", "actor": "cli", "action": "生成", "path": "~/Work/rime-tongwen/dist/tongwen-pkg-20261111-030418.zip", "detail": "同文部署包：manifest 10a331dc 共 1531 件", "tracked": true}

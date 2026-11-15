@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+
+# >>> privacy-gate (privacy-scrub) >>>
+if [ -x "$HOME/.pi/agent/skills/git-guard/scripts/pre-push-privacy" ]; then "$HOME/.pi/agent/skills/git-guard/scripts/pre-push-privacy" "$@" || exit 1; fi
+# <<< privacy-gate (privacy-scrub) <<<
+
+
 # pre-push — 推送前最後一道機械門禁（2026-11-05 加固）
 #
 # 為什麼要它：pre-commit 可以被 `--no-verify` 繞過，而且提交之後仍可能改壞東西。

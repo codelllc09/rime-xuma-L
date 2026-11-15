@@ -1,5 +1,5 @@
 # encoding: utf-8
-# ★★★ 徐碼·L 詞典（詞頻重排＋補詞版）生成於 2026-11-09，工具：lua/codelllc09/tools/gen_freq_dict.py（可重跑複現）
+# ★★★ 徐碼·L 詞典（詞頻重排＋補詞版）生成於 2026-11-10，工具：lua/codelllc09/tools/gen_freq_dict.py（可重跑複現）
 #
 # ── 條目構成（自舉式：以本表現狀為基準增量演進；字碼屬靜態資產，僅經手動編輯本表修改）──
 #   淵源（2026-09-07 首建自下列三表，現存檔於 legacy/ 僅作審計基準）：
@@ -58,7 +58,7 @@
 # 本文檔中簡體詞語移至cizusimp，近四萬九千條（現已移除）
 ---
 name: "xuma_L"
-version: "freq.2026-11-09"
+version: "freq.2026-11-10"
 sort: original
 # import_tables 已移除：cizutrad/extended 全量併入本表（詞頻重排版）
   
@@ -103620,15 +103620,15 @@ $脑袋	st	22800000
 表報	erjx	465
 誤會	youg	25017
 高舉	youg	23172
-京師	youg	6804
-享譽	youg	2355
+享譽	youg	6804
+京師	youg	2355
 就會	youg	2089
 高師	youg	1368
 塾師	youg	327
 部會	youg	132
 豪舉	youg	117
 競合	youg	112
-就與	youg
+就與	youg	110
 互動	ecrk	28679
 架構	coih	7788
 加權	coih	2468
@@ -140758,11 +140758,11 @@ $	dlmy
 水泥	aszd	45593
 水波	aszd	1373
 縱波	aszd	191
-水潭	asze	1082
-水漂	asze	739
-水汀	asze	527
-水漬	asze	494
-醬汁	asze	267
+水漂	asze	1082
+水漬	asze	739
+水潭	asze	527
+醬汁	asze	494
+水汀	asze	267
 縱酒	asze	255
 漿汁	asze	246
 水河	asze	207
@@ -154120,6 +154120,8 @@ $	dlmy
 李寧	ibwr	2402
 根究	ibwr	226
 根底	ibwv	893
+# [手收·勿刪·日收（2026-11-09，spool 攢批）] 極客
+極客	ibwv	601
 根瘤	ibwv	307
 李冰	ibxa	545
 李煜	ibxk	511
@@ -168137,6 +168139,8 @@ $	dlmy
 脱衣	sxwy	545
 行前	sxxs	802
 行道	sxxt	540
+# [手收·勿刪·日收（2026-11-10，spool 攢批）] 行首
+行首	sxxt	2
 行善	sxxx	1900
 行營	sxxx	1121
 脱粒	sxxy	1246
@@ -178999,13 +179003,13 @@ $	dlmy
 六倍	ytty	99
 放任自流	yttz	1488
 方便快捷	ytuf	77
-六合	ytug	3316
-交會	ytug	2961
-交與	ytug	974
-效命	ytug	653
-交合	ytug	579
-離合	ytug	396
-說合	ytug	248
+效命	ytug	3316
+離合	ytug	2961
+交合	ytug	974
+交會	ytug	653
+六合	ytug	579
+說合	ytug	396
+交與	ytug	248
 訟師	ytug	142
 # [手收·勿刪·C罕用] 討債鬼
 討債鬼	ytug	34
@@ -193927,5 +193931,13 @@ $	dlmy
 違和	dzro	223
 # [手收·勿刪·日收（2026-11-05，spool 攢批）] 安卓
 安卓	wclk	4003
+# [手收·勿刪·日收（2026-11-09，spool 攢批）] 觸控
+觸控	qsfw	261
+# [手收·勿刪·日收（2026-11-10，spool 攢批）] 文末
+文末	ywim	26
+# [手收·勿刪·日收（2026-11-10，spool 攢批）] 整行
+整行	iosx	25
+# [手收·勿刪·日收（2026-11-10，spool 攢批）] 行尾
+行尾	sxdr	14
 # ===== 併入區：cizutrad/extended 條目（主表無同碼詞組，按碼序）=====
 # ===== 併入區：原樣保留（空文本/異常格式/非四碼/含符號）=====

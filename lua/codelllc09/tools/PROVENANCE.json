@@ -55,14 +55,14 @@
       "inputs": [
         {
           "count": 1,
-          "digest": "172047e7576f6ac3c00669a50318b525725c103f7380131c125e52112c21fccd",
+          "digest": "7c8f3e361c82782662f18ff512f632dee93e0726ad0aef4cacc19aab793b3c1b",
           "ignored_count": 0,
           "kind": "glob",
           "pattern": "lua/codelllc09/tools/dict_pipeline/handpicked.txt"
         },
         {
           "count": 1,
-          "digest": "9da0a4191dbf99aaa03f4a43f7036300580555d9bc6dfc0dd638df377c358255",
+          "digest": "9d870b130ac3987a0f252bf53adc2d2a67bda9adb2aab8d5761db197f2d2d750",
           "ignored_count": 0,
           "kind": "glob",
           "pattern": "lua/codelllc09/tools/dict_pipeline/manual_overrides.txt"
@@ -89,7 +89,7 @@
           "pattern": "xuma_L.schema.yaml"
         }
       ],
-      "output_sha256": "892cce57010f941297036cd5be05066b6864f5398df0df7e3f8a35b3e0b7bb51"
+      "output_sha256": "25a27a6b524632689f3b58cb9b144dbd2512aa7d3d320c4faa3fa7808a1d7296"
     }
   },
   "note": "生成物溯源清單：產物←生成器←輸入指紋。由 _provenance.py 維護，gen_freq_dict.py / gen_no_simple_data.py / gen_pinyin_tone.py 運行時自動刷新。不含時間戳（git 提交即時間），故同一輸入必得同一文件。",
