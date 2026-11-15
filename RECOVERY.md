@@ -62,7 +62,7 @@ cd tools && python3 check_consistency.py  # 應全綠
 
 ## 舊工作區升級至根目錄 tools/
 
-暫停意願台和 `/add` 入庫。切換至新版本後，在倉庫根目錄執行：
+暫停意願台、`/add` 入庫和舊版同文回收。切換至新版本後，在倉庫根目錄執行：
 
 ```sh
 python3 tools/migrate_local.py
@@ -70,7 +70,9 @@ git config --local core.hooksPath tools/hooks
 python3 tools/check_consistency.py
 ```
 
-遷移會複製忽略區資料並保留舊檔，有同名異版時會停下。舊快照按其中附帶的還原步驟操作。
+遷移會複製忽略區資料，有同名異版時會停下。舊暫存留副本，原路徑連到新暫存，供舊版同文回收。
+執行 `ibus restart`，或在 Fcitx 5 重新部署 Rime，再恢復使用 `/add` 和意願台。
+舊快照按其中附帶的還原步驟操作。
 
 ## 情境 4：只是詞典壞了（想退回上一版）
 

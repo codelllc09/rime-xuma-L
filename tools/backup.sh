@@ -98,11 +98,16 @@ cmd_create() {
     cp -a "$ROOT/$d" "$tmp/ignored/$d"
     printf '    %-48s %s\n' "$d" "$(du -sh "$ROOT/$d" | cut -f1)"
   done
-  for f in "tools/dict_pipeline/spool_pending.txt"; do
-    [ -e "$ROOT/$f" ] || continue
-    mkdir -p "$tmp/ignored/$(dirname "$f")"
-    cp -a "$ROOT/$f" "$tmp/ignored/$f"
-  done
+  local spool=tools/dict_pipeline/spool_pending.txt
+  local legacy_spool=lua/codelllc09/tools/dict_pipeline/spool_pending.txt
+  if [ -f "$ROOT/$spool" ]; then
+    mkdir -p "$tmp/ignored/$(dirname "$spool")"
+    cp -a "$ROOT/$spool" "$tmp/ignored/$spool"
+    if [ -L "$ROOT/$legacy_spool" ] && [ "$(readlink "$ROOT/$legacy_spool")" = "../../../../$spool" ]; then
+      mkdir -p "$tmp/ignored/$(dirname "$legacy_spool")"
+      cp -a "$ROOT/$legacy_spool" "$tmp/ignored/$legacy_spool"
+    fi
+  fi
   if [ "$userdb" = 1 ]; then
     c_y "   --with-userdb：含個人學習庫（userdb 含擊鍵學習記錄，默認不含）"
     for d in xuma_L.userdb luna_pinyin.userdb stroke.userdb; do
@@ -181,6 +186,8 @@ rsync -a /path/to/解包/ignored/ ./          # 覆蓋不可再生區（download
 cd tools
 python3 check_consistency.py                # 10 項電池應全綠
 ```
+
+仍使用舊版同文回收時，可在 `tools/` 執行 `python3 migrate_local.py` 重建暫存連結。
 
 ## B. 另一臺設備接續（那邊已有自己的 rime 用戶目錄）
 

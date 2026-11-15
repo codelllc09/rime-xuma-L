@@ -12,5 +12,7 @@ set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 BK="$ROOT/tools/backup.sh"
 [ -x "$BK" ] || exit 0
+# 獨立工作區會注入 GIT_DIR。清掉後，備份腳本的 git -C 才會使用鏡像自己的 HEAD。
+while read -r _v; do unset "$_v" 2>/dev/null || true; done < <(git rev-parse --local-env-vars)
 "$BK" mirror-sync >/dev/null 2>&1 || true
 exit 0
