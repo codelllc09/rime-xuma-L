@@ -6,7 +6,7 @@
 寫入一律走 wishd.py 的校驗，不另開一套邏輯——避免繞過護欄。
 
 啟動：
-    cd lua/codelllc09/tools
+    cd tools
     python3 wishd_ui.py            # 瀏覽器開 http://127.0.0.1:8721
 
 安全（三層，缺一不可）：

@@ -44,15 +44,15 @@ jobs:
           PY
 
       - name: 全電池十項
-        working-directory: lua/codelllc09/tools
+        working-directory: tools
         run: python3 check_consistency.py
 
       - name: 台賬衛生
-        working-directory: lua/codelllc09/tools
+        working-directory: tools
         run: python3 _ledger.py --selfcheck
 
       - name: 溯源對賬
-        working-directory: lua/codelllc09/tools
+        working-directory: tools
         run: python3 _provenance.py --verify
 
   privacy:

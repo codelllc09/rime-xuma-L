@@ -13,8 +13,8 @@
 # 退出码：0 通过；1 有未放行的命中
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-ALLOW="$ROOT/lua/codelllc09/tools/privacy-allow.txt"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ALLOW="$ROOT/tools/privacy-allow.txt"
 SCAN="${PRIVACY_SCAN:-$HOME/.pi/agent/skills/privacy-scrub/scripts/scan_history.py}"
 
 [ -f "$SCAN" ] || { echo "− 未装 privacy-scrub 扫描器（$SCAN），跳过隐私门禁"; exit 0; }

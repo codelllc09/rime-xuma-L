@@ -6,24 +6,24 @@
       "inputs": [
         {
           "count": 10,
-          "digest": "32c9a2d2f034445789e6e3e9af0ba1fc49ee2de2e35cc5357d380eb926c3d715",
+          "digest": "1928237fc4d56385b34734056baa180c74311d7e0bfb73845e93530168841f49",
           "ignored_count": 0,
           "kind": "glob",
-          "pattern": "lua/codelllc09/tools/std_tables/official/*.txt"
+          "pattern": "tools/std_tables/official/*.txt"
         },
         {
           "count": 15,
-          "digest": "299dbdbea1cb58866c8b0ea36ade6b819047a7ac564dc0eabad2f9ca37a4d30a",
+          "digest": "f26f8dc9b3c06cde4b064c8d48c50fbf08081f06fb9c55a3f0897956fa1b37e8",
           "ignored_count": 0,
           "kind": "glob",
-          "pattern": "lua/codelllc09/tools/std_tables/classics/*.txt"
+          "pattern": "tools/std_tables/classics/*.txt"
         },
         {
           "count": 6,
-          "digest": "e7d527a2c149d99c56ede319c6873ecb0a40142fe1d2afef5d4baee1349094de",
+          "digest": "6a44d51b87c9c5d7e4427e028765a906f65b3e3a68e728ffc81ff9ca0eeff649",
           "ignored_count": 6,
           "kind": "glob",
-          "pattern": "lua/codelllc09/tools/dict_pipeline/corpus/sources/_mapping/*"
+          "pattern": "tools/dict_pipeline/corpus/sources/_mapping/*"
         }
       ],
       "output_sha256": "17bfd4239e4b7f3aa51cf22b38dbc4406f85de62e4938d5fe716cd429a6d44f6"
@@ -34,17 +34,17 @@
       "inputs": [
         {
           "count": 6,
-          "digest": "e7d527a2c149d99c56ede319c6873ecb0a40142fe1d2afef5d4baee1349094de",
+          "digest": "6a44d51b87c9c5d7e4427e028765a906f65b3e3a68e728ffc81ff9ca0eeff649",
           "ignored_count": 6,
           "kind": "glob",
-          "pattern": "lua/codelllc09/tools/dict_pipeline/corpus/sources/_mapping/*"
+          "pattern": "tools/dict_pipeline/corpus/sources/_mapping/*"
         },
         {
           "count": 1,
-          "digest": "f54850dc159d205ca9d41d937511bc02248500c282573a779967d8293f03824d",
+          "digest": "e417623dbf8cd4157c1d11916f6124042cef5560ba0d232e0b6fea7693ab3430",
           "ignored_count": 1,
           "kind": "glob",
-          "pattern": "lua/codelllc09/tools/dict_pipeline/corpus/sources/E.subtlex/*"
+          "pattern": "tools/dict_pipeline/corpus/sources/E.subtlex/*"
         }
       ],
       "output_sha256": "cd8931bfa5983280a90a03968cf43033ffba36eb9b949aa4bb089e307c1804d3"
@@ -55,41 +55,41 @@
       "inputs": [
         {
           "count": 1,
-          "digest": "7c8f3e361c82782662f18ff512f632dee93e0726ad0aef4cacc19aab793b3c1b",
+          "digest": "b47f1ce4099e1baedfbaa9aafdd39866d57dc0c2c605a4fbf04ddefd05fa7422",
           "ignored_count": 0,
           "kind": "glob",
-          "pattern": "lua/codelllc09/tools/dict_pipeline/handpicked.txt"
+          "pattern": "tools/dict_pipeline/handpicked.txt"
         },
         {
           "count": 1,
-          "digest": "9d870b130ac3987a0f252bf53adc2d2a67bda9adb2aab8d5761db197f2d2d750",
+          "digest": "bd05ddaa091e5933f8b5924974eccb1e1735be95fb2782c2efcdd722363d3ea0",
           "ignored_count": 0,
           "kind": "glob",
-          "pattern": "lua/codelllc09/tools/dict_pipeline/manual_overrides.txt"
+          "pattern": "tools/dict_pipeline/manual_overrides.txt"
         },
         {
           "count": 5,
-          "digest": "800272914ca7fd69e26be488c83aae39899f95d15745adf7ae7ff6896fda89cf",
+          "digest": "74574280c7f5a4ee6ba9376dbb6900bea06fd646e4eecfcc19a5873e03aee5d4",
           "ignored_count": 0,
           "kind": "glob",
-          "pattern": "lua/codelllc09/tools/dict_pipeline/archive/rulings/*.txt"
+          "pattern": "tools/dict_pipeline/archive/rulings/*.txt"
         },
         {
           "count": 31,
-          "digest": "39af7a4860ab99291b0d41009742d94f268a94231334c92be1c909ccfc56d816",
+          "digest": "97ec53c3222be806d105aaa68cdc658ff56fad361b41d34eaae0fc83bc815bbe",
           "ignored_count": 29,
           "kind": "glob",
-          "pattern": "lua/codelllc09/tools/dict_pipeline/corpus/sources/**"
+          "pattern": "tools/dict_pipeline/corpus/sources/**"
         },
         {
           "count": 1,
-          "digest": "64239f12435e9dfb1ec3d708820338c2dabaa3ecedce98887306c0e56cc26201",
+          "digest": "f0c1ec35cff1c8f2f36a569aac79a7defba982839da6eda5fa94ab4c71c7ac6c",
           "ignored_count": 0,
           "kind": "glob",
           "pattern": "xuma_L.schema.yaml"
         }
       ],
-      "output_sha256": "25a27a6b524632689f3b58cb9b144dbd2512aa7d3d320c4faa3fa7808a1d7296"
+      "output_sha256": "53378003d86043807735f3d3b4468fbd2aa4d2e9bce707496c77b6a48b1431bd"
     }
   },
   "note": "生成物溯源清單：產物←生成器←輸入指紋。由 _provenance.py 維護，gen_freq_dict.py / gen_no_simple_data.py / gen_pinyin_tone.py 運行時自動刷新。不含時間戳（git 提交即時間），故同一輸入必得同一文件。",

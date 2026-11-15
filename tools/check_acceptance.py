@@ -11,7 +11,7 @@
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+ROOT = os.path.dirname(HERE)
 DICT = os.path.join(ROOT, 'xuma_L.dict.yaml')
 BASE = os.path.join(HERE, 'dict_pipeline', 'archive', 'rulings', '驗收基準.txt')
 

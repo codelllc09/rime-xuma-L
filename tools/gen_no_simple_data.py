@@ -127,7 +127,8 @@ lines2 = []
 for i in range(0, len(flat2), 12):
     lines2.append('  ' + ', '.join(str(x) for x in flat2[i:i + 12]) + ',')
 
-out = os.path.join(HERE, '..', 'no_simple_data.lua')
+target = os.path.join(os.path.dirname(HERE), 'lua', 'codelllc09', 'no_simple_data.lua')
+out = target
 # 缺表禁寫守衛：關鍵出典表缺失時白名單退化、生成攔截過嚴的壞表，禁止覆蓋現役 lua
 _required = ('official/tw_jia_yi.txt', 'official/cn_duizhao_fanti.txt', 'official/cn_duizhao_yiti.txt',
              'classics/classics_shuowen.txt', 'classics/classics_guangyun.txt', 'classics/classics_kangxi.txt',
@@ -173,7 +174,7 @@ if '--verify' not in sys.argv:
     _pv('lua/codelllc09/no_simple_data.lua')
 
 if '--verify' in sys.argv:
-    same = filecmp.cmp(out, os.path.join(HERE, '..', 'no_simple_data.lua'), shallow=False)
+    same = filecmp.cmp(out, target, shallow=False)
     os.unlink(out)
     print('verify:', '零漂移 ✓' if same else '漂移！現役生成物與字表不一致 ✗')
     sys.exit(0 if same else 1)

@@ -34,5 +34,5 @@
 | `freq_report.md` | 詞頻重排報告 |
 
 **手批流程**：批注 `reports/TO_BE_REVIEWED.txt`（行首 ? 改 + 或 -）→
-`python3 lua/codelllc09/tools/transcribe_review.py` 自動轉抄三清單並自驗（放行繁形入 reviewed、
+`python3 tools/transcribe_review.py` 自動轉抄三清單並自驗（放行繁形入 reviewed、
 否決雙形入 rejected、定案簡形入 reviewed_done）→ 重跑管道。

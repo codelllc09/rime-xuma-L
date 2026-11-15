@@ -29,8 +29,8 @@ local function user_dir()
   return base .. '/ibus/rime'
 end
 
-local SPOOL  = user_dir() .. '/lua/codelllc09/tools/dict_pipeline/spool_pending.txt'
-local COMMIT = user_dir() .. '/lua/codelllc09/tools/handpick_commit.sh'
+local SPOOL  = user_dir() .. '/tools/dict_pipeline/spool_pending.txt'
+local COMMIT = user_dir() .. '/tools/handpick_commit.sh'
 
 local function append_spool(w)
   local seen = {}
@@ -97,7 +97,7 @@ local function processor(key, env)
   elseif item.kind == 'commit' then
     -- 非阻塞後臺執行：合併暫存 → 重跑詞頻管道 → 部署（約 1 分鐘，引擎會重啓）
     os.execute('nohup "' .. COMMIT .. '" >>"' .. user_dir() ..
-               '/lua/codelllc09/tools/dict_pipeline/log/add_commit.log" 2>&1 &')
+               '/tools/dict_pipeline/log/add_commit.log" 2>&1 &')
     state.banner = '入庫重跑已啓動（約 1 分鐘，輸入法將自動重啓）'
   else -- noop：橫幅/指引項，選中即關閉
     ctx:clear()

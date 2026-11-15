@@ -23,7 +23,7 @@ digest 定義：對 glob 命中的文件按相對路徑排序，取 sha256("relp
 用法：
     from _provenance import update, verify
     update('xuma_L.dict.yaml', 'gen_freq_dict.py', 'python3 gen_freq_dict.py',
-           ['lua/codelllc09/tools/dict_pipeline/handpicked.txt', ...])
+           ['tools/dict_pipeline/handpicked.txt', ...])
     python3 _provenance.py --verify     # 逐條比對輸入指紋與產物存在性
 """
 import glob
@@ -34,26 +34,26 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+ROOT = os.path.dirname(HERE)
 PATH = os.path.join(HERE, 'PROVENANCE.json')
 
 # 產物 → 輸入 glob（相對倉庫根；`**` 遞歸）。這是「重建需要什麼」的權威聲明。
 SPEC = {
     'xuma_L.dict.yaml': [
-        'lua/codelllc09/tools/dict_pipeline/handpicked.txt',
-        'lua/codelllc09/tools/dict_pipeline/manual_overrides.txt',
-        'lua/codelllc09/tools/dict_pipeline/archive/rulings/*.txt',
-        'lua/codelllc09/tools/dict_pipeline/corpus/sources/**',
+        'tools/dict_pipeline/handpicked.txt',
+        'tools/dict_pipeline/manual_overrides.txt',
+        'tools/dict_pipeline/archive/rulings/*.txt',
+        'tools/dict_pipeline/corpus/sources/**',
         'xuma_L.schema.yaml',
     ],
     'lua/codelllc09/no_simple_data.lua': [
-        'lua/codelllc09/tools/std_tables/official/*.txt',
-        'lua/codelllc09/tools/std_tables/classics/*.txt',
-        'lua/codelllc09/tools/dict_pipeline/corpus/sources/_mapping/*',
+        'tools/std_tables/official/*.txt',
+        'tools/std_tables/classics/*.txt',
+        'tools/dict_pipeline/corpus/sources/_mapping/*',
     ],
     'lua/codelllc09/pinyin_tone.lua': [
-        'lua/codelllc09/tools/dict_pipeline/corpus/sources/_mapping/*',
-        'lua/codelllc09/tools/dict_pipeline/corpus/sources/E.subtlex/*',
+        'tools/dict_pipeline/corpus/sources/_mapping/*',
+        'tools/dict_pipeline/corpus/sources/E.subtlex/*',
     ],
 }
 

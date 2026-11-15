@@ -29,8 +29,8 @@
 #   RESTORE.md           還原步驟（給未來的你，含另一臺設備的情形）
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-TOOLS="$ROOT/lua/codelllc09/tools"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TOOLS="$ROOT/tools"
 OUT_DEFAULT="$HOME/Backups/rime"
 MIRROR_DEFAULT="$HOME/Backups/rime/mirror.git"
 KEEP=14
@@ -90,15 +90,15 @@ cmd_create() {
   c_g "② 不可再生區"
   mkdir -p "$tmp/ignored"
   for d in \
-    "lua/codelllc09/tools/std_tables/download" \
-    "lua/codelllc09/tools/dict_pipeline/log" \
+    "tools/std_tables/download" \
+    "tools/dict_pipeline/log" \
     "tmp"; do
     [ -e "$ROOT/$d" ] || continue
     mkdir -p "$tmp/ignored/$(dirname "$d")"
     cp -a "$ROOT/$d" "$tmp/ignored/$d"
     printf '    %-48s %s\n' "$d" "$(du -sh "$ROOT/$d" | cut -f1)"
   done
-  for f in "lua/codelllc09/tools/dict_pipeline/spool_pending.txt"; do
+  for f in "tools/dict_pipeline/spool_pending.txt"; do
     [ -e "$ROOT/$f" ] || continue
     mkdir -p "$tmp/ignored/$(dirname "$f")"
     cp -a "$ROOT/$f" "$tmp/ignored/$f"
@@ -114,8 +114,8 @@ cmd_create() {
   fi
   if [ "$full" = 1 ]; then
     c_y "   --full：另含語料與緩存（可重建，故默認不含）"
-    for d in "lua/codelllc09/tools/dict_pipeline/corpus/sources" \
-             "lua/codelllc09/tools/dict_pipeline/cache"; do
+    for d in "tools/dict_pipeline/corpus/sources" \
+             "tools/dict_pipeline/cache"; do
       [ -e "$ROOT/$d" ] || continue
       mkdir -p "$tmp/ignored/$(dirname "$d")"
       cp -a "$ROOT/$d" "$tmp/ignored/$d"
@@ -178,7 +178,7 @@ mkdir -p ~/.config/ibus/rime && cd ~/.config/ibus/rime
 git clone /path/to/解包/repo.bundle .
 git remote set-url origin https://github.com/codelllc09/rime-xuma-L.git
 rsync -a /path/to/解包/ignored/ ./          # 覆蓋不可再生區（download/log/tmp）
-cd lua/codelllc09/tools
+cd tools
 python3 check_consistency.py                # 10 項電池應全綠
 ```
 
@@ -206,8 +206,8 @@ git -C /tmp/recover log --oneline --all | head
 
 | 目錄 | 是否可重建 |
 |---|---|
-| `lua/codelllc09/tools/std_tables/download/` | **否**（一次性考據原件，README 有出處無釘版 URL） |
-| `lua/codelllc09/tools/dict_pipeline/log/` | **否**（台賬與管道明細，二重歷史） |
+| `tools/std_tables/download/` | **否**（一次性考據原件，README 有出處無釘版 URL） |
+| `tools/dict_pipeline/log/` | **否**（台賬與管道明細，二重歷史） |
 | `tmp/` | **否**（對賬報告與審查答辯） |
 | `dict_pipeline/corpus/sources/` | 是（`build_sources.py` ＋ `SHA256SUMS`，淨室實測 29/29） |
 | `dict_pipeline/cache/` | 是（管道重算，熱跑約 10s／冷跑約 50s） |
@@ -282,6 +282,15 @@ PY
 }
 
 # ── restore ───────────────────────────────────────────────────────
+restored_tools_dir() {
+  local dest="$1"
+  if [ -f "$dest/tools/check_consistency.py" ]; then
+    printf '%s\n' "$dest/tools"
+  else
+    printf '%s\n' "$dest/lua/codelllc09/tools"
+  fi
+}
+
 cmd_restore() {
   local f="${1:-}" dest="${2:-}"
   [ -n "$f" ] && [ -n "$dest" ] || die "用法：backup.sh restore <快照> <目標目錄>"
@@ -293,7 +302,7 @@ cmd_restore() {
   git clone --quiet "$tmp/repo.bundle" "$dest"
   cp -a "$tmp/ignored/." "$dest/" 2>/dev/null || true
   echo "已還原到 $dest"
-  echo "後續：cd $dest/lua/codelllc09/tools && python3 check_consistency.py"
+  echo "後續：cd $(restored_tools_dir "$dest") && python3 check_consistency.py"
 }
 
 # ── drill ─────────────────────────────────────────────────────────
@@ -311,7 +320,7 @@ cmd_drill() {
   echo "③ 還原：$(find "$work/rime" -type f | wc -l) 件"
   echo "④ 還原體門禁："
   local rc=0
-  ( cd "$work/rime/lua/codelllc09/tools" && python3 check_consistency.py 2>&1 | tail -4 ) || rc=$?
+  ( cd "$(restored_tools_dir "$work/rime")" && python3 check_consistency.py 2>&1 | tail -4 ) || rc=$?
   # ⑥ 鏡像可用性：真的能 clone 出與 HEAD 相同的樹（不是只看 ref 存在）
   echo "⑥ 鏡像可用性："
   local mrc=0
@@ -339,7 +348,7 @@ cmd_drill() {
   dirty_d="$(git -C "$ROOT" status --porcelain | wc -l)"
   if [ "$dirty_d" -gt 0 ]; then
     echo "     − 工作區有 $dirty_d 處未提交改動，跳過（避免覆蓋你的工作）"
-  elif ! [ -d "$ROOT/lua/codelllc09/tools/dict_pipeline/corpus/sources/_mapping" ]; then
+  elif ! [ -d "$ROOT/tools/dict_pipeline/corpus/sources/_mapping" ]; then
     echo "     − 無語料，跳過"
   else
     local det=0

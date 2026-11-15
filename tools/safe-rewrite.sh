@@ -23,7 +23,7 @@
 set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "不在 git 倉庫內"; exit 1; }
-TOOLS="$ROOT/lua/codelllc09/tools"
+TOOLS="$ROOT/tools"
 BK="$TOOLS/backup.sh"
 cd "$ROOT" || exit 1
 

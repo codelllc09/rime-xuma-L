@@ -10,10 +10,10 @@ gen_pinyin_tone.py — 生成 lua/codelllc09/pinyin_tone.lua（字 → 帶調拼
 import io, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RIME = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+RIME = os.path.dirname(HERE)
 PSEUDO = os.path.join(RIME, 'xuma_spelling_pseudo.dict.yaml')
 SRC = os.path.join(HERE, 'dict_pipeline', 'corpus', 'sources', '_mapping', 'Unihan_Readings.txt')  # 2026-11-05 詞源收攏+映射歸位後改道
-OUT = os.path.join(HERE, '..', 'pinyin_tone.lua')
+OUT = os.path.join(RIME, 'lua', 'codelllc09', 'pinyin_tone.lua')
 
 TONE = {
     'ā': ('a', 1), 'á': ('a', 2), 'ǎ': ('a', 3), 'à': ('a', 4),

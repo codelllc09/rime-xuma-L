@@ -15,7 +15,7 @@
 - **词频来源**：十路语料加权——[jieba](https://github.com/fxsjy/jieba)（新闻书面）、[wordfreq](https://github.com/rspeer/wordfreq)（网络口语）、THUOCL（领域词表）、BCC 现代汉语及文学/口语/近代频道、SUBTLEX-CH（字幕）、Google Books 中文、国家语委词表
 - **繁体查频**：繁体词条经 [OpenCC](https://github.com/BYVoid/OpenCC) TS 表转简后查表；查不到者走 Unicode Unihan kSemanticVariant 异体归一（如「彊烈」享「强烈」频次）
 - **排序由行序承载**：词典 `sort: original`，同码位内单字不动、词组按混合频分降序；简码区（单字、≤3 码词组）逐字节保持原样
-- **全流程可复现**：`lua/codelllc09/tools/gen_freq_dict.py`（语料清单与下载源见 `lua/codelllc09/tools/dict_pipeline/corpus/README.md`）
+- **全流程可复现**：`tools/gen_freq_dict.py`（语料清单与下载源见 `tools/dict_pipeline/corpus/README.md`）
 
 ## 12模式
 

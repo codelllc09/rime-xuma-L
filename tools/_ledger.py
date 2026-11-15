@@ -30,7 +30,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+ROOT = os.path.dirname(HERE)
 LOG_DIR = os.path.join(HERE, 'dict_pipeline', 'log')
 TSV = os.path.join(LOG_DIR, 'IGNORED_CHANGES.log')
 JSONL = os.path.join(LOG_DIR, 'events.jsonl')

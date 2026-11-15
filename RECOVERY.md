@@ -53,12 +53,24 @@ git remote set-url origin https://github.com/codelllc09/rime-xuma-L.git
 
 ```sh
 cd ~/.config/ibus/rime
-git config core.hooksPath lua/codelllc09/tools/hooks     # 鉤子入庫，但 config 不入庫
+git config core.hooksPath tools/hooks     # 鉤子入庫，但 config 不入庫
 git config gc.reflogExpire never
 git config gc.reflogExpireUnreachable never
-lua/codelllc09/tools/backup.sh mirror-init               # 重建本地裸鏡像
-cd lua/codelllc09/tools && python3 check_consistency.py  # 應全綠
+tools/backup.sh mirror-init               # 重建本地裸鏡像
+cd tools && python3 check_consistency.py  # 應全綠
 ```
+
+## 舊工作區升級至根目錄 tools/
+
+暫停意願台和 `/add` 入庫。切換至新版本後，在倉庫根目錄執行：
+
+```sh
+python3 tools/migrate_local.py
+git config --local core.hooksPath tools/hooks
+python3 tools/check_consistency.py
+```
+
+遷移會複製忽略區資料並保留舊檔，有同名異版時會停下。舊快照按其中附帶的還原步驟操作。
 
 ## 情境 4：只是詞典壞了（想退回上一版）
 
@@ -82,7 +94,7 @@ ibus restart
 ## 驗證恢復是否成功
 
 ```sh
-cd lua/codelllc09/tools
+cd tools
 python3 check_consistency.py     # 十一項電池；③corpus SKIP 屬正常（語料不在 git）
 ./backup.sh drill                # 造快照→還原→復跑門禁→驗鏡像可 clone
 ```

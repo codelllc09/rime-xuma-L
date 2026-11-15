@@ -19,12 +19,15 @@ case "${2:-}" in
 esac
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
-TOOLS="$ROOT/lua/codelllc09/tools"
+TOOLS="$ROOT/tools"
 [ -f "$TOOLS/check_consistency.py" ] || exit 0
 cd "$ROOT" || exit 0
 
 # 鉤子運行期間的 git 局部環境變量會帶偏子進程（同 pre-commit，實測必踩）
-while read -r _v; do unset "$_v" 2>/dev/null || true; done < <(git rev-parse --local-env-vars)
+while read -r _v; do
+  case "$_v" in GIT_CONFIG_PARAMETERS|GIT_CONFIG_COUNT) continue ;; esac
+  unset "$_v" 2>/dev/null || true
+done < <(git rev-parse --local-env-vars)
 
 if ! ( cd "$TOOLS" && python3 check_consistency.py >/tmp/rime-prepush.log 2>&1 ); then
   echo "✗ pre-push：機械門禁未過，拒絕推送"

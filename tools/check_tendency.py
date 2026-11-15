@@ -13,7 +13,7 @@
 import os, sys, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DICT = os.path.join(HERE, '..', '..', '..', 'xuma_L.dict.yaml')
+DICT = os.path.join(os.path.dirname(HERE), 'xuma_L.dict.yaml')
 TEND = os.path.join(HERE, 'dict_pipeline', 'archive', 'rulings', '用詞傾向.txt')
 
 prefs, fams, excepts = [], set(), set()

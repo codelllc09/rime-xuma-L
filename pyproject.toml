@@ -14,7 +14,7 @@ dependencies = []
 
 [project.optional-dependencies]
 # 僅 build_sources.py 的 L 源（國家語委 .xls）需要讀 xls：
-#   cd lua/codelllc09/tools/dict_pipeline/corpus/sources
+#   cd tools/dict_pipeline/corpus/sources
 #   uv run --with xlrd python build_sources.py
 corpus = ["xlrd>=2.0"]
 

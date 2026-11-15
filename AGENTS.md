@@ -5,9 +5,9 @@
 
 ## 補詞審核規約（最重要）
 
-本節九條判例（2026-09）已全數機化：收錄閘在 `lua/codelllc09/tools/gen_freq_dict.py` 補詞階段，
-字形傾向數據在 `lua/codelllc09/tools/dict_pipeline/archive/rulings/用詞傾向.txt`（偏好/禁族/例外三種行），
-一致性校驗 `cd lua/codelllc09/tools && python3 check_tendency.py`（偏枯/混形即非零退出）。
+本節九條判例（2026-09）已全數機化：收錄閘在 `tools/gen_freq_dict.py` 補詞階段，
+字形傾向數據在 `tools/dict_pipeline/archive/rulings/用詞傾向.txt`（偏好/禁族/例外三種行），
+一致性校驗 `cd tools && python3 check_tendency.py`（偏枯/混形即非零退出）。
 判例已全數機化（收錄閘/傾向表/驗收基準），口語原文不隨庫保留。
 
 **收錄規則**（新增詞是否入庫）：
@@ -24,7 +24,7 @@
 - 一簡對多繁歧義：自行查證，不呈報；
 - 錯別字級判斷：自行判決，不上交；
 - 只有異體取捨（麪 vs 麵級）與傾向表待決項才呈報；
-- 審核隊列 `archive/reports/TO_BE_REVIEWED.txt`；批注後 `python3 lua/codelllc09/tools/transcribe_review.py`
+- 審核隊列 `archive/reports/TO_BE_REVIEWED.txt`；批注後 `python3 tools/transcribe_review.py`
   自動轉抄三清單並自驗；字形裁定落 `archive/rulings/用詞傾向.txt`；然後重跑管道。
 - **命名規約：需人親自批注的文本一律全大寫英文名、語義明確**（現行：TO_BE_REVIEWED）。
 
@@ -43,10 +43,10 @@
 
 
 三個意願通道（handpicked／manual_overrides／rejected）的**寫入校驗**收在
-`lua/codelllc09/tools/wishd.py` 一處；CLI 與 Web 共用，勿另寫一套（會繞過護欄）。
+`tools/wishd.py` 一處；CLI 與 Web 共用，勿另寫一套（會繞過護欄）。
 
 ```sh
-cd lua/codelllc09/tools
+cd tools
 python3 wishd.py list  oooo          # 看同碼組全部成員（頻分／來源／手收）
 python3 wishd.py order oooo "A > B"  # 寫次序裁定（同碼校驗、重複檢測、組內其餘詞警告）
 python3 wishd.py add "詞1 詞2"        # 加詞入暫存（與 /add 共用 spool）
@@ -71,7 +71,7 @@ CLI 要 `--yes`；Web 端先取一次性 token（綁定當時的待辦指紋，T
 
 ## 詞庫改動的正道
 
-- `xuma_L.dict.yaml` 數據區由 `lua/codelllc09/tools/gen_freq_dict.py` 生成，**勿手改**；
+- `xuma_L.dict.yaml` 數據區由 `tools/gen_freq_dict.py` 生成，**勿手改**；
   詞库意愿經三通道表達：補詞裁定（`archive/rulings/`）、次序裁定（`manual_overrides.txt`）、
   手收詞（`handpicked.txt`）——改完重跑管道生效；
 - 語料區 `corpus/sources/` 文件名字母前綴＝打分源代號；
@@ -100,7 +100,7 @@ CLI 要 `--yes`；Web 端先取一次性 token（綁定當時的待辦指紋，T
   `check_acceptance.py`（44 碼首選回歸基線）皆須零退出
   （tendency：偏枯/混形任一即非零）；
 - 詞表每次改動後必須產出複覈報告：
-  `python3 lua/codelllc09/tools/diff_report.py <舊提交> HEAD` → `tmp/詞表改動-*.md` 供用戶逐條過目，
+  `python3 tools/diff_report.py <舊提交> HEAD` → `tmp/詞表改動-*.md` 供用戶逐條過目，
   用戶指出誤改即回滾調整——改動可見性優先於效率；
 - **留痕規定**（2026-11-05 加固改寫）：凡被 gitignore 的數據承載文件，改動必須留痕——
   git 之外的第二歷史手段。**唯一寫入口是 `tools/_ledger.py`**，勿自拼字串：
@@ -126,10 +126,10 @@ CLI 要 `--yes`；Web 端先取一次性 token（綁定當時的待辦指紋，T
   **絕不上線**——此前是「管道跑完就直接重啟」，壞詞典會被打字的人第一個發現。
 - **原子寫**（2026-11-05）：`gen_freq_dict.py` 寫詞典與報告走 `.tmp`＋`os.replace`＋fsync。
   中斷時要麼舊檔完整、要麼新檔完整，不會留下半截詞典（半截詞典＝輸入法癱瘓）。
-- **提交門禁**（2026-11-05 加固）：`core.hooksPath` 已指向 `lua/codelllc09/tools/hooks`
+- **提交門禁**（2026-11-05 加固）：`core.hooksPath` 須指向 `tools/hooks`
   （鉤子**入庫**，克隆後在，不像 `.git/hooks` 會消失）。`pre-commit` 守兩件事——
   台賬衛生＋全電池十項，⑦溯源可抓「改了 rulings／語料卻沒重跑管道」這類最常見的漏步驟。
-  新克隆需一次性執行 `git config core.hooksPath lua/codelllc09/tools/hooks`。
+  新克隆需一次性執行 `git config core.hooksPath tools/hooks`。
   確需跳過用 `git commit --no-verify`，並在提交信息說明理由；**靜默跳過即違紀**。
   `post-commit` 負責把每個提交追加進本地裸鏡像（見「歷史改寫防護」）。
   `pre-push` 在推送前重跑電池，並串接**隱私門禁** `tools/privacy-gate.sh`
@@ -139,7 +139,7 @@ CLI 要 `--yes`；Web 端先取一次性 token（綁定當時的待辦指紋，T
 - **CI**（2026-11-05 新增）：`.github/workflows/gate.yml` 在 push/PR 上跑全電池十項、
   Python 語法、提交身份白名單、敏感路徑掃描。語料不在 git，故 ③corpus／⑤tendency
   在 CI 必 SKIP——這是設計而非缺陷；需活庫語料的檢查由本機鉤子與 `backup.sh drill` 承擔。
-- **一次性設置**：`./lua/codelllc09/tools/setup.sh`——鉤子／reflog／鏡像都存在
+- **一次性設置**：`./tools/setup.sh`——鉤子／reflog／鏡像都存在
   `.git/config`（不入庫），克隆後必須重跑；腳本化以免恢復時漏步。
 - **遠端分支保護**（2026-11-05）：GitHub `main` 已開保護——**禁強制推送、禁刪除，
   `enforce_admins` 亦爲 true**（連擁有者也不能繞過）。這是本地鏡像之外的第二道
@@ -178,7 +178,7 @@ CLI 要 `--yes`；Web 端先取一次性 token（綁定當時的待辦指紋，T
 - **異地**：另一臺設備是唯一異地點。已配好一條命令：
 
   ```sh
-  cd lua/codelllc09/tools
+  cd tools
   ./backup.sh offsite --fresh        # → yoga:D:/Backups/rime，自帶遠端雜湊校驗
   ```
 
@@ -186,7 +186,7 @@ CLI 要 `--yes`；Web 端先取一次性 token（綁定當時的待辦指紋，T
   兼容 Unix `sha256sum` 與 Windows `Get-FileHash` 兩種遠端。
   **每次大改之後、長期不動之前各跑一次**——這是唯一擋得住「盤壞／整機丟」的一層。
 - **刪除前清點**：`rm -rf`／`mv` 倉庫目錄**之前**必須跑
-  `./lua/codelllc09/tools/pre-delete-check.sh`——未推送提交／未提交改動／stash／
+  `./tools/pre-delete-check.sh`——未推送提交／未提交改動／stash／
   未跟蹤文件／**忽略區不可再生資產（按體量排序）**／鏡像覆蓋／未合併分支，
   七項全過才返回 0。「有远端」不等於「有副本」。
 - **本地鏡像**：`backup.sh mirror-init` 另建裸庫，`post-commit` 自動追加只增不刪的快照 ref，
@@ -225,7 +225,7 @@ git filter-repo --invert-paths --paths-from-file <(echo "$ALLP" | sed 's/^/liter
    `gc --prune=now`／`branch -D` 等破壞性命令**，一律包一層：
 
    ```sh
-   cd lua/codelllc09/tools
+   cd tools
    ./safe-rewrite.sh --note "爲什麼要改寫" -- <原命令...>
    ```
 
@@ -267,7 +267,7 @@ mkdir -p /tmp/recover && git clone ~/Backups/rime/pre-rewrite/pre-rewrite-*.bund
   （認領不實項並寫根因）；「未驗證」是合法狀態，不得以完成時態掩蓋；
 - **分級與閉環**：P0＝功能/克隆損壞、數據損失；P1＝事實錯誤、可復現性破壞；
   P2＝筆誤/風格。閉環＝P0/P1 憑證關閉，P2 可批次不阻塞；
-- **前置機檢**：先跑 `lua/codelllc09/tools/check_consistency.py`（白名單電池/未來日期/
+- **前置機檢**：先跑 `tools/check_consistency.py`（白名單電池/未來日期/
   校驗單對賬/HEAD 煙測/雙檢編排；`--determinism` 供管道改動後雙 seed 復跑）——
   機械事實走腳本，人審只受理語義矛盾；
 - **取證時點**：審查報告**必須**標註取證 `HEAD` sha 與時間。缺此欄的報告，隨倉庫演進

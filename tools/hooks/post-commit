@@ -10,7 +10,7 @@
 # 靜默與容錯：鏡像不存在就跳過；同步失敗只警告，絕不阻塞提交（鉤子不該成爲障礙）。
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
-BK="$ROOT/lua/codelllc09/tools/backup.sh"
+BK="$ROOT/tools/backup.sh"
 [ -x "$BK" ] || exit 0
 "$BK" mirror-sync >/dev/null 2>&1 || true
 exit 0

@@ -4,15 +4,15 @@
 # 為什麼需要它：鉤子、reflog 保留期、鏡像路徑都存在 **.git/config**（不入庫），
 # 克隆後全部消失。把這幾步寫成腳本，恢復時少一次人為遺漏。
 #
-# 用法： cd ~/.config/ibus/rime && ./lua/codelllc09/tools/setup.sh
+# 用法： cd ~/.config/ibus/rime && ./tools/setup.sh
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-TOOLS="$ROOT/lua/codelllc09/tools"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TOOLS="$ROOT/tools"
 cd "$ROOT"
 
 echo "① 鉤子（pre-commit / post-commit / pre-push）"
-git config core.hooksPath lua/codelllc09/tools/hooks
-chmod +x lua/codelllc09/tools/hooks/* 2>/dev/null || true
+git config core.hooksPath tools/hooks
+chmod +x tools/hooks/* 2>/dev/null || true
 echo "   core.hooksPath = $(git config core.hooksPath)"
 
 echo "② reflog 永不過期（誤操作後仍有找回窗口）"

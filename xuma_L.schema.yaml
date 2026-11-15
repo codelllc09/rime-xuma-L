@@ -56,7 +56,7 @@ switches:
   # 出典白名單放行——个/号/尔/爱/欢 等古字俗形單字可出。
   # 設計原則：俗字放行單字、不得組詞（詞級用全量簡形集，不豁免白名單）；
   # 草體楷化偏旁（门贝见风马）即使有出典也強制攔；飞有出典單字放行、組詞攔（WHITELIST，2026-09-08 裁定）。
-  # 調整字表：改 lua/codelllc09/tools/gen_no_simple_data.py 的 WHITELIST/BLACKLIST 重新生成。
+  # 調整字表：改 tools/gen_no_simple_data.py 的 WHITELIST/BLACKLIST 重新生成。
   - name: no_simple
     states: [ 通打, 非簡 ]
     reset: 1  # 每次進方案默認非簡

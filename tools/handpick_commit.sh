@@ -5,7 +5,7 @@
 # 運行全量明細由調用方 add_word_proc.lua 重定向至 add_commit.log（兩級記錄：明細在 log，索引自動記台賬）
 set -euo pipefail
 TOOLS="$(cd "$(dirname "$0")" && pwd -P)"
-RIME_ROOT="$(cd "$TOOLS/../../.." && pwd -P)"
+RIME_ROOT="$(cd "$TOOLS/.." && pwd -P)"
 RIME_PYTHON=${RIME_PYTHON:-python3}
 APPLY_EXISTING=false
 DEPLOY=true
@@ -58,9 +58,9 @@ if [ "$DEPLOY" = true ]; then
 fi
 
 if [ -s "$SPOOL" ]; then
-  "$RIME_PYTHON" - "$SPOOL" "$HP" "$TOOLS" <<'PY'
+  "$RIME_PYTHON" - "$SPOOL" "$HP" "$RIME_ROOT/xuma_L.dict.yaml" <<'PY'
 import sys, io, re, datetime, subprocess, os
-spool, hp, dictp = sys.argv[1:4]
+spool, hp, dictionary = sys.argv[1:4]
 def dict_words(p):
     s = set(); started = False
     for l in io.open(p, encoding='utf-8'):
@@ -73,7 +73,7 @@ def dict_words(p):
 HAN = re.compile(r'^[\u3400-\u4dbf\u4e00-\u9fff]{2,4}$')
 hp_words = {l.split()[0] for l in io.open(hp, encoding='utf-8')
             if l.strip() and not l.startswith('#')}
-d_words = dict_words(os.path.join(dictp, '..', '..', '..', 'xuma_L.dict.yaml'))
+d_words = dict_words(dictionary)
 cands = [w.strip() for w in io.open(spool, encoding='utf-8') if w.strip()]
 take, skip = [], []
 for w in cands:
@@ -103,7 +103,7 @@ echo "$(date '+%F %T') 部署前閘門：詞典完整性 + 首選回歸……"
 GATE_OK=1
 "$RIME_PYTHON" - 2>/dev/null <<'PYGATE' || GATE_OK=0
 import io, os, sys
-p = os.path.join('..', '..', '..', 'xuma_L.dict.yaml')   # 腳本已 cd 到 tools/
+p = os.path.join('..', 'xuma_L.dict.yaml')   # 腳本已 cd 到 tools/
 try:
     n = sum(1 for l in io.open(p, encoding='utf-8') if '\t' in l)
 except Exception as e:

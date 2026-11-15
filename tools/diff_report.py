@@ -10,7 +10,7 @@
 """
 import os, subprocess, sys, collections
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # 60d66a8：自 rime/lua 上提一級
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DICT = 'xuma_L.dict.yaml'
 
 
@@ -77,7 +77,7 @@ def main():
     # 台賬（2026-11-05 加固）：統一走 _ledger 寫入口，tmp/ 報告屬忽略區→TSV+JSONL 雙寫
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from _ledger import note
-    note(f'../tmp/{os.path.basename(out)}', '生成',
+    note(os.path.relpath(out, ROOT), '生成',
          f'對賬 {old_r}…{short(new_r)}：新增{len(added)} 注釋{len(tocom)} '
          f'恢復{len(revive)} 消失{len(gone)}')
 

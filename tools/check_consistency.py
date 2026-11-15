@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """check_consistency.py — 倉庫一致性機械門禁（2026-11-05，隨「只讀第三方審查」條文入庫）
 
-用法：cd lua/codelllc09/tools && python3 check_consistency.py [--determinism]
+用法：cd tools && python3 check_consistency.py [--determinism]
 
 機檢電池（任一 FAIL 即非零退出；依賴缺失按 SKIP 通報，不判敗）：
   ① 白名單電池：已跟蹤文件不得被忽略（--no-index 純模式判定，防「靠跟蹤苟活」）；
@@ -47,7 +47,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+ROOT = os.path.dirname(HERE)
 PY = sys.executable
 
 results = []   # (名稱, True/False/None, 說明)  None＝SKIP
@@ -157,7 +157,9 @@ def battery_head_smoke():
         if add.returncode != 0:
             item('④HEAD煙測', False, f'worktree 建立失敗：{add.stderr.strip()[:200]}')
             return
-        tools = os.path.join(wt, 'lua', 'codelllc09', 'tools')
+        tools = os.path.join(wt, 'tools')
+        if not os.path.isfile(os.path.join(tools, 'check_acceptance.py')):
+            tools = os.path.join(wt, 'lua', 'codelllc09', 'tools')
         a = run([PY, 'check_acceptance.py'], cwd=tools)
         v = run([PY, 'gen_no_simple_data.py', '--verify'], cwd=tools)
         ok = a.returncode == 0 and v.returncode == 0
@@ -347,9 +349,9 @@ def battery_fsck():
 # ── ⑪ 確定性（--determinism，默認關）───────────────────────────
 def battery_determinism():
     outs_paths = ['xuma_L.dict.yaml',
-                  'lua/codelllc09/tools/dict_pipeline/archive/reports/TO_BE_REVIEWED.txt',
-                  'lua/codelllc09/tools/dict_pipeline/archive/reports/addon_review.txt',
-                  'lua/codelllc09/tools/dict_pipeline/archive/reports/freq_report.md',
+                  'tools/dict_pipeline/archive/reports/TO_BE_REVIEWED.txt',
+                  'tools/dict_pipeline/archive/reports/addon_review.txt',
+                  'tools/dict_pipeline/archive/reports/freq_report.md',
                   'xuma.addon.dict.yaml']
 
     def digest():

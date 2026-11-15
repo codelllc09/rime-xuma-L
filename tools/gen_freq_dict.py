@@ -17,7 +17,7 @@ import re, sys, os, datetime
 from collections import defaultdict
 from typing import NamedTuple
 
-RIME = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+RIME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FREQ = os.path.join(os.path.dirname(__file__), 'dict_pipeline')
 CORPUS = os.path.join(FREQ, 'corpus', 'sources')  # 2026-11-05 詞源收攏：全部語料集中於 sources/ 子目錄
 _warned = set()
@@ -1060,7 +1060,7 @@ def main():
             continue
         else:
             out_hdr.append(line)
-    header_block = f'''# ★★★ 徐碼·L 詞典（詞頻重排＋補詞版）生成於 {today}，工具：lua/codelllc09/tools/gen_freq_dict.py（可重跑複現）
+    header_block = f'''# ★★★ 徐碼·L 詞典（詞頻重排＋補詞版）生成於 {today}，工具：tools/gen_freq_dict.py（可重跑複現）
 #
 # ── 條目構成（自舉式：以本表現狀為基準增量演進；字碼屬靜態資產，僅經手動編輯本表修改）──
 #   淵源（2026-09-07 首建自下列三表，現存檔於 legacy/ 僅作審計基準）：
@@ -1104,7 +1104,7 @@ def main():
     GUARD = (
         '# ═══════════════════════════════════════════════════════════════',
         '# ⚠⚠⚠ 警告（AI/自動化操作必讀）⚠⚠⚠',
-        '# 本詞典存在「手收詞保護區」，權威清單：lua/codelllc09/tools/dict_pipeline/handpicked.txt',
+        '# 本詞典存在「手收詞保護區」，權威清單：tools/dict_pipeline/handpicked.txt',
         '# 凡涉及詞條刪除/清理/過濾/重排的操作，必須先核對該清單：',
         '#   1. 清單內詞條一律視爲用戶手動收詞，禁止刪除、禁止移動、禁止改動編碼；',
         '#   2. 任何會導致清單詞條丟失的變更，必須先向用戶說明並取得明確授權；',

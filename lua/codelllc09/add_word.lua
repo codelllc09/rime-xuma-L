@@ -28,7 +28,7 @@ local function user_dir()
   return base .. '/ibus/rime'
 end
 
-local SPOOL = user_dir() .. '/lua/codelllc09/tools/dict_pipeline/spool_pending.txt'
+local SPOOL = user_dir() .. '/tools/dict_pipeline/spool_pending.txt'
 
 local function is_hanzi(w)
   if w == '' then return false end

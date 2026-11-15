@@ -38,7 +38,7 @@ import datetime
 from gen_freq_dict import is_sortable_phrase, read_order_rules, resolve_order
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RIME = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+RIME = os.path.dirname(HERE)
 FREQ = os.path.join(HERE, 'dict_pipeline')
 DICT = os.path.join(RIME, 'xuma_L.dict.yaml')
 HP = os.path.join(FREQ, 'handpicked.txt')

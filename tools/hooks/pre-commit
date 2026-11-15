@@ -2,7 +2,7 @@
 # pre-commit — 機械門禁鉤子（2026-11-05 加固）
 #
 # 安裝（一次性；hooksPath 指向**入庫**的目錄，克隆後仍在）：
-#     git config core.hooksPath lua/codelllc09/tools/hooks
+#     git config core.hooksPath tools/hooks
 #
 # 繞過（請在提交信息說明理由，別靜默跳過）：
 #     git commit --no-verify
@@ -15,13 +15,17 @@
 set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "pre-commit：不在 git 倉庫內"; exit 1; }
-TOOLS="$ROOT/lua/codelllc09/tools"
+TOOLS="$ROOT/tools"
 cd "$ROOT" || exit 1
 
 # 鉤子運行期間 git 會注入 GIT_DIR／GIT_INDEX_FILE 等局部環境變量；子進程裏的
 # `git worktree add`（④HEAD煙測）會被這套指向鉤子臨時索引的變量帶偏而失敗。
 # 先把它們清掉再跑門禁（git 官方建議做法）。
-while read -r _v; do unset "$_v" 2>/dev/null || true; done < <(git rev-parse --local-env-vars)
+# 保留 git -c 的覆寫，讓獨立工作區按實際使用的 hooksPath 自檢。
+while read -r _v; do
+  case "$_v" in GIT_CONFIG_PARAMETERS|GIT_CONFIG_COUNT) continue ;; esac
+  unset "$_v" 2>/dev/null || true
+done < <(git rev-parse --local-env-vars)
 
 if ! command -v python3 >/dev/null 2>&1; then
   echo "pre-commit：缺 python3，無法跑門禁。確保安裝或用 --no-verify 明確跳過。"
@@ -45,7 +49,7 @@ if ! ( cd "$TOOLS" && python3 check_consistency.py >/tmp/rime-precommit.log 2>&1
 
   常見修法：
     · ⑦溯源報輸入漂移 → 改了 rulings／語料／字表卻沒重跑生成器：
-        cd lua/codelllc09/tools && python3 gen_freq_dict.py
+        cd tools && python3 gen_freq_dict.py
     · ①白名單 → 新跟蹤文件要在 .gitignore 顯式放行（註釋須獨立成行）
     · ②未來日期 → 文檔/答辯寫了晚於今日的日期
     · ⑧台賬 → python3 _ledger.py --selfcheck
@@ -59,7 +63,7 @@ fi
 if git diff --cached --name-only | grep -qx 'xuma_L.dict.yaml'; then
   if ! git diff --cached --name-only | grep -q '^tmp/'; then
     echo "提示：本次提交改了 xuma_L.dict.yaml。AGENTS 要求產出複覈報告："
-    echo "      python3 lua/codelllc09/tools/diff_report.py HEAD~1 HEAD"
+    echo "      python3 tools/diff_report.py HEAD~1 HEAD"
     echo "      （tmp/ 已忽略，報告不必提交，但需生成供人過目）"
   fi
 fi

@@ -4,7 +4,7 @@
 # 產出：std_tables/download/ 下建 pianhai/ 存檔，探針後評估增量
 
 set -u
-D='lua/codelllc09/tools/std_tables/download/pianhai'
+D='tools/std_tables/download/pianhai'
 mkdir -p "$D"
 
 echo '== 1) 網絡探測'
