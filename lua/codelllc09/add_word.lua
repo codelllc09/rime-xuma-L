@@ -43,9 +43,9 @@ local function spool_set()
   local set = {}
   local f = io.open(SPOOL, 'r')
   if f then
-    for l in f:lines() do
-      l = l:match('^%s*(%S+)')
-      if l then set[l] = true end
+    for line in f:lines() do
+      local word = line:match('^%s*(%S+)')
+      if word then set[word] = true end
     end
     f:close()
   end

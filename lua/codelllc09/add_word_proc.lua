@@ -18,9 +18,9 @@ local function append_spool(w)
   local seen = {}
   local f = io.open(SPOOL, 'r')
   if f then
-    for l in f:lines() do
-      l = l:match('^%s*(%S+)')
-      if l then seen[l] = true end
+    for line in f:lines() do
+      local word = line:match('^%s*(%S+)')
+      if word then seen[word] = true end
     end
     f:close()
   end

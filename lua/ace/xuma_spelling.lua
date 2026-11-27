@@ -266,7 +266,7 @@ local function filter(input, env)
     --]]
     if cand.type == 'simplified' and env.name_space == 'xmsp_for_rvlk' then
       local comment = (get_tricomment(cand, env) or '') .. cand.comment
-      cand = Candidate("simp_rvlk", cand.start, cand._end, cand.text, comment)
+      yield(Candidate("simp_rvlk", cand.start, cand._end, cand.text, comment))
     else
       local add_comment = cand.type == 'punct'
         and env.code_rvdb:lookup(cand.text)
@@ -281,8 +281,8 @@ local function filter(input, env)
           and add_comment
           or add_comment .. cand.comment
       end
+      yield(cand)
     end
-    yield(cand)
   end
 end
 
