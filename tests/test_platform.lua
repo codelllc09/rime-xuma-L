@@ -72,6 +72,11 @@ local env = setmetatable({
 }, { __index = _G })
 local process = assert(loadfile('lua/codelllc09/add_word_proc.lua', 't', env))()
 local ctx = { input = '/add', clear = function() end, push_input = function() end }
+for _, key in ipairs({ 'Super+x', 'Super+s', 'Super+2', 'Shift+1', 'Alt+x',
+                       'Control+s', 'Release+x', 'Shift+Release+space' }) do
+  assert(process({ repr = function() return key end }, { engine = { context = ctx } }) == 2)
+  assert(state.banner == nil and #commands == 0)
+end
 local function action(key, hint)
   assert(process({ repr = function() return key end }, { engine = { context = ctx } }) == 1)
   assert(state.banner:find(hint, 1, true))

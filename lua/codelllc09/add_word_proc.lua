@@ -69,14 +69,9 @@ local function processor(key, env)
   local ctx = env.engine.context
   if ctx.input ~= '/add' then return K_NOOP end
 
-  -- 本機 librime-lua 的 KeyEvent 惯用法（同 mode_hint）：解析 repr 字符串
-  local r = key:repr()                      -- 形如 "Shift+Release+space"
-  if r:find('Release', 1, true) then return K_NOOP end
-  if r:find('Control', 1, true) or r:find('Alt', 1, true) then return K_NOOP end
-  local parts = {}
-  for t in r:gmatch('[^+]+') do parts[#parts + 1] = t end
-  local keyname = parts[#parts]
-  if keyname:match('_[LR]$') or keyname == 'Caps_Lock' then return K_NOOP end
+  -- 只接受無修飾的按下事件。Super+x 等組合鍵不可觸發清空或入庫。
+  local keyname = key:repr()
+  if keyname:find('+', 1, true) then return K_NOOP end
 
   -- 固定直達鍵（2026-11-05 增設）：s=入庫重跑 / x=清空暫存，不受位次影響
   local direct
