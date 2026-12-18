@@ -298,3 +298,4 @@
 2026-11-15T18:25:01	lua/codelllc09/tools/dict_pipeline/spool_pending.txt	遷移	舊版同文回收暫存連到新的共用暫存。
 2026-11-15T18:25:01	tmp/DIR-MIGRATION-REVIEW.md	交接	將獨立工作區的驗收報告留存至正式工作區。
 2026-12-18T18:47:04	tmp/windows-review-6012f98.md	審查	Windows 小狼毫獨立審查及答覆，取證 6012f98，無新增 P0/P1
+2026-12-18T19:13:10	tmp/windows-review-21fe514.md	審查	跨平臺匯出 21fe514 獨立複核，兩端各 4 項測試通過，雙向匯出內容一致

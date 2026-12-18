@@ -417,3 +417,4 @@
 {"ts": "2026-11-15T18:25:59", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "合併 tools 目錄遷移後重新部署 Fcitx 5 Rime，已確認徐碼編譯完成。", "tracked": true}
 {"ts": "2026-12-18T18:47:04", "actor": "cli", "action": "審查", "path": "tmp/windows-review-6012f98.md", "detail": "Windows 小狼毫獨立審查及答覆，取證 6012f98，無新增 P0/P1", "tracked": false}
 {"ts": "2026-12-18T18:47:04", "actor": "cli", "action": "部署", "path": "windows/export.py", "detail": "小狼毫 0.17.4，徐碼·L 與 QS 並行，重載部署結果驗證三方案，引擎錯誤 0，舊 QS 淨室編譯有 2 筆既有資料錯誤", "tracked": true}
+{"ts": "2026-12-18T19:13:10", "actor": "cli", "action": "審查", "path": "tmp/windows-review-21fe514.md", "detail": "跨平臺匯出 21fe514 獨立複核，兩端各 4 項測試通過，雙向匯出內容一致", "tracked": false}
