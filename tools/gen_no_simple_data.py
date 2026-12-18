@@ -143,7 +143,7 @@ if '--verify' in sys.argv:   # 規範化閉環：重生成→與現役對比，�
     import sys
     import tempfile, filecmp
     out = tempfile.mktemp(suffix='.lua')
-with io.open(out, 'w', encoding='utf-8') as f:
+with io.open(out, 'w', encoding='utf-8', newline='\n') as f:
     f.write('''-- no_simple_data.lua（自动生成）
 -- 主攔截 {n} 字；全量簡體形 {n2} 字（組詞攔）
 

@@ -106,9 +106,11 @@ def _ignored_count(rel_paths):
     if not rel_paths:
         return 0
     try:
-        r = subprocess.run(['git', '-C', ROOT, 'check-ignore', '--stdin'],
-                           input='\n'.join(rel_paths), capture_output=True, text=True, timeout=30)
-        return len([x for x in r.stdout.splitlines() if x.strip()])
+        # Windows 文字管道會將換行轉成 CRLF，導致 Git 把 CR 當成檔名的一部分。
+        r = subprocess.run(['git', '-C', ROOT, 'check-ignore', '-z', '--stdin'],
+                           input=('\0'.join(rel_paths) + '\0').encode('utf-8'),
+                           capture_output=True, timeout=30)
+        return r.stdout.count(b'\0')
     except Exception:
         return 0
 
