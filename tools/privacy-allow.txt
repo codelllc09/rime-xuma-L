@@ -12,3 +12,4 @@ tracked_then_ignored	commits, e.g.	cbe9c59d3e91	feat/tongwen 歷史殘留（5c8c
 tracked_then_ignored	commits, e.g.	f57ac09bb406	同 default.custom.yaml 條（3394850）；digest 釘路徑雜湊，pathsub 用穩定子串防漂
 priv_ip	81c77806	1adeccc704a1	安卓 deploy.sh 舊版殘留之內網 adb 位址（dangling 不可達不隨 push）；LOW 級私有網段，現行版本已無硬編碼；跟隨 2026-11-05「歷史殘留不重寫」處置
 ip_port	81c77806	197c34250fc2	同 priv_ip 條（帶 adb 埠號）；dangling 不可達不隨 push
+ip_port	blob:AGENTS.md	3463e8b44c06	公開主線 cf91f98 已有的 Wish 本機介面範例，僅指向回環位址，非私人主機。
