@@ -5,7 +5,7 @@
 
 config_version: '1.6'
 
-# 官方原带的 patch 节已移除（2026-09-08）：本方案以 import_preset: symbols 方式引用本文件，
+# 官方原带的 patch 节已移除（2026-09-08）：本方案以 import_preset: xuma_l_symbols 方式引用本文件，
 # 原 patch 节会与 import_preset 形成 config_compiler 循环依赖，导致 schema 的 recognizer/patterns
 # 等节点被 blocking 丢弃（pattern 改动不生效的元凶）。pattern 由本方案 schema 自行定义。
 

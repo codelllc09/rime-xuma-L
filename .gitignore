@@ -95,8 +95,15 @@ luna_pinyin.custom.yaml
 # Playwright MCP 的截圖與快照（工具產物，不入庫）
 .playwright-mcp/
 
-# 跨平臺匯出工具、小狼毫舊入口及徐碼相容補丁
-!/export_rime.py
-!/tests/test_export.py
-!/windows/export.py
+# 兩端共用的初始補丁範本與執行期模組，個人補丁仍在倉庫之外管理
+!/templates/default.yaml
+!/templates/luna_pinyin.yaml
+!/lua/codelllc09/platform.lua
+!/lua/xuma_l_ace/
+!/lua/xuma_l_ace/*.lua
+!/lua/xuma_l_ace/lib/*.lua
+!/xuma_l_symbols.yaml
+!/tests/test_platform.lua
 !/windows/qs.yaml
+weasel.custom.yaml
+xuma_qshare.custom.yaml

@@ -30,9 +30,9 @@ lua_filter 如何判断 cand 是否来自反查或当前是否处于反查状态
   https://github.com/hchunhui/librime-lua/issues/18
 --]]
 
-local basic = require 'ace/lib/basic'
+local basic = require 'xuma_l_ace/lib/basic'
 local utf8chars = basic.utf8chars
-local rime = require 'ace/lib/rime'
+local rime = require 'xuma_l_ace/lib/rime'
 local bopomofo = require 'codelllc09/bopomofo'
 local common_chars = require 'codelllc09/common_chars'
 local config = {}

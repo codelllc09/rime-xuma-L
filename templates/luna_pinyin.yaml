@@ -1,0 +1,5 @@
+# 首次設定時複製為 luna_pinyin.custom.yaml。狀態提示僅在 Linux 工作。
+patch:
+  engine/processors/@before 0: lua_processor@*codelllc09/mode_hint
+  "switches/@0/reset": 1
+  translator/dictionary: luna_pinyin.extended

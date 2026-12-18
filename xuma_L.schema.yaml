@@ -50,7 +50,7 @@ switches:
   - name: extended_charset
     reset: 0  # 默認通用（2026-11-05 顯式化）
     states: [ 通用, 全部 ]
-  # 非簡模式（2026-09-07 修訂）：詞表只出繁體標準形；簡體僅能經 Super+F 簡化轉換輸出。
+  # 非簡模式（2026-09-07 修訂）：詞表只出繁體標準形；簡體由平臺簡繁鍵切換簡化輸出。
   # 攔截集=OpenCC s2t 會轉換 ∩ Big5（繁體標準集）不可編碼，再經官方字表（臺灣地區國字標準/
   # 大陸規範漢字表/CNS）與九部古籍（爾雅、千字文、說文、廣韻、康熙、中華大字典等）
   # 出典白名單放行——个/号/尔/爱/欢 等古字俗形單字可出。
@@ -97,7 +97,8 @@ engine:
     - recognizer
     - lua_processor@*codelllc09/add_word_proc  # /add 菜单选键拦截（数字/空格/分号/引号），选中即动作不上屏
     - lua_processor@*codelllc09/menu_proc  # /menu 二級設定菜單選鍵攔截（2026-11-05）
-    - lua_processor@*ace/xuma_spelling*processor
+    - lua_processor@*xuma_l_ace/xuma_spelling*processor
+    - lua_processor@*codelllc09/platform*processor
     - key_binder
     - speller
     - punctuator
@@ -125,8 +126,8 @@ engine:
     - table_translator@stroke_lookup
     - lua_translator@*codelllc09/py_stroke  # 拼音+筆畫組合反查（`li,hs）
     - lua_translator@*codelllc09/dx_amount   # /dx 金额大写（punct tag 段通道测试）
-    - lua_translator@*ace/os_tools*os_env_translator
-    - lua_translator@*ace/helper
+    - lua_translator@*xuma_l_ace/os_tools*os_env_translator
+    - lua_translator@*xuma_l_ace/helper
     - lua_translator@*codelllc09/add_word  # /add 加词采集菜单（尾部连缀→spool→handpicked 固化）
     - lua_translator@*codelllc09/menu  # /menu 二級設定菜單（詞長/註解/簡繁/字符集/非簡/標點）
   filters:
@@ -143,10 +144,10 @@ engine:
     - reverse_lookup_filter@luna_pinyin_reverse_lookup
     - reverse_lookup_filter@stroke_reverse_lookup
     - lua_filter@*codelllc09/rvlk_code  # 反查注釋只留最長碼（全碼）
-    - lua_filter@*ace/xuma_spelling*filter@xmsp
-    - lua_filter@*ace/xuma_spelling*filter@xmsp_for_rvlk
-    - lua_filter@*ace/xuma_postpone_fullcode
-    # lua_filter@*ace/os_tools*lazy_clock_filter 已删（2026-11-04）：懒钟与 /time 重复；Ctrl+T 绑定同步移除
+    - lua_filter@*xuma_l_ace/xuma_spelling*filter@xmsp
+    - lua_filter@*xuma_l_ace/xuma_spelling*filter@xmsp_for_rvlk
+    - lua_filter@*xuma_l_ace/xuma_postpone_fullcode
+    # lua_filter@*xuma_l_ace/os_tools*lazy_clock_filter 已删（2026-11-04）：懒钟与 /time 重复；Ctrl+T 绑定同步移除
     - uniquifier
     # - lua_filter@debug_filter
 
@@ -265,12 +266,11 @@ stroke_reverse_lookup:
   tags: [ stroke_lookup ]
 
 punctuator:
-  import_preset: symbols   # 官方 symbols preset：常用标点（兼容 default）+ /xx 符号组（/jt 几何 /xz 序号 /rq 日期 /sj 时间 /hb 货币…200 余组）
+  import_preset: xuma_l_symbols   # 官方 symbols preset：常用标点（兼容 default）+ /xx 符号组（/jt 几何 /xz 序号 /rq 日期 /sj 时间 /hb 货币…200 余组）
 
 # 本节点仅用于被 __patch 指令引用
 key_bindings:
   __append:
-    - { when: always, accept: "Super+f", toggle: simplification }  # 原 Control+Shift+F，已让给 WezTerm 搜索
     # - { when: composing, accept: "Control+Shift+S", toggle: single_char_only }  # 已注释:基本不用,且与终端快捷键冲突
     - { when: has_menu, accept: semicolon, send: 2 }  # 分号次选
     - { when: has_menu, accept: apostrophe, send: 3 }  # 引号三选
@@ -284,7 +284,7 @@ key_binder:
       - key_bindings:/numbered_mode_switch?
       - key_bindings
       # 方案用户可仿照 key_bindings 节点在 *.custom.yaml 文件中添加按键绑定：
-      - xuma_qshare.custom:/key_bindings?
+      - xuma_L.custom:/key_bindings?
 
 recognizer:
   patterns:

@@ -6,6 +6,10 @@
 --   詞形＝實際上屏的繁體形（WYSIWYG）；含簡形候選自帶 ⚠ 警示；
 --   詞頻由管道 t2s 後從十源語料查取，本模組不管頻次。
 
+if not require('codelllc09/platform').linux then
+  return function() end
+end
+
 local state = require('codelllc09/add_state')
 local ns_data = require('codelllc09/no_simple_data')
 

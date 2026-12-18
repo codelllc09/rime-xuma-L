@@ -4,6 +4,10 @@
 -- A/a 实时追踪 CapsLock 灯状态（按键事件携带 Lock 修饰符 = 大写中），
 -- 无论会话从什么状态开始、通过什么路径进入西文，都反映真实大小写。
 
+if not require('codelllc09/platform').linux then
+  return function() return 2 end
+end
+
 local state = { caps_cause = false, last_written = nil }
 local runtime_dir = os.getenv('XDG_RUNTIME_DIR') or '/tmp'
 local mode_file = runtime_dir .. '/rime-mode'

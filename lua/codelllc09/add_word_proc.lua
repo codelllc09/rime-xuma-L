@@ -4,6 +4,10 @@
 --       與 key_binder 的 has_menu 映射對齊），按 add_state.menu 執行動作後清空組稿，
 --       不讓選中內容作爲文本上屏。其餘按鍵一律放行（Esc 交給下游取消菜單）。
 
+if not require('codelllc09/platform').linux then
+  return function() return 2 end
+end
+
 local state = require('codelllc09/add_state')
 
 -- 本機 librime 1.16：kRejected=0, kAccepted=1, kNoop=2（librime-lua 未暴露 k* 全局量，

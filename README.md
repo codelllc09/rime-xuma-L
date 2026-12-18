@@ -1,29 +1,25 @@
 # 徐碼·L 跨平臺設定
 
-Windows 的日常開發、測試及部署使用長期保留的 `develop/windows` 分支。需要整合時才將確認過的改動合併到 `main`，合併後繼續保留 Windows 分支。
+Windows 小狼毫和 Linux Rime 使用同一份方案。載入時由 [platform.lua](lua/codelllc09/platform.lua) 判斷執行 Rime 的系統，無須 Python 匯出。即使用 WSL 下載，只要由小狼毫載入，就會採用 Windows 設定。
 
-在倉庫根目錄執行以下命令。需要 Python 3.9 以上，僅用標準庫。程式依執行 Python 的系統選擇設定，匯出到新目錄，若目錄已存在會停止。匯出不會直接改動輸入法。
-
-```sh
-python export_rime.py ../rime-stage
-```
-
-Linux 可改用 `python3`。WSL 的 Python 會辨識為 Linux。若在 WSL 中替小狼毫準備檔案，加上 `--platform windows`。反向匯出可用 `--platform linux`。
-
-| 項目 | Windows 小狼毫 | Linux Fcitx 5 或 IBus |
+| 功能 | Windows 小狼毫 | Linux IBus 或 Fcitx 5 |
 |---|---|---|
-| 方案清單 | 徐碼·L、朙月拼音，可加舊版 QS | 朙月拼音、徐碼·L |
-| 簡繁切換 | Ctrl+Shift+F | Super+F |
-| Lua 與符號表 | 獨立名稱，避開 QS 同名模組 | 保留上游名稱 |
-| WezTerm 狀態聯動及 `/add` | 不匯出 | 保留，入庫重排需要另備語料 |
+| 徐碼·L 簡繁切換 | Ctrl+Shift+F | Super+F |
+| WezTerm 狀態聯動 | 關閉 | 啓用 |
+| `/add` 手動收詞 | 關閉 | 啓用，入庫重排另需工具及語料 |
 
-兩端共用主詞典、擴展拼音及詞序，每頁 7 項。兩側 Shift 提交當前編碼並切換中西文，Caps Lock 不切換。
+Lua 先檢查路徑分隔符，再於非 Windows 系統讀取 `/proc/sys/kernel/ostype`。如無法確認爲 Linux，便停用狀態檔寫入與收詞功能。兩端共用詞典、詞序和擴展拼音。共用範本每頁 7 項，左右 Shift 提交當前編碼並切換中西文，Caps Lock 不切換。
 
-- **Windows**　已有徐碼·QS 時執行 `python export_rime.py ..\weasel-stage --with-qs`。舊入口 `python windows/export.py ..\weasel-stage --with-qs` 仍可使用。未安裝 QS 時省略 `--with-qs`。
-- **Linux**　保留原有方案與腳本。匯出檔案包含收詞工具，不含私有語料、暫存、快取及歷史日誌。已有可用詞頻管道時保留原有 `tools/` 及本機詞典。新環境需先按[語料說明](tools/dict_pipeline/corpus/README.md)備齊資料，再使用「入庫重跑」。從 Windows 複製到 Linux 時，需確認 `tools/handpick_commit.sh` 可執行。
-- **部署**　先備份使用者資料夾。比對已有的個人補丁、詞庫及工具後再合併匯出內容，保留本機學習資料和外觀。用輸入法選單重新部署，按 F4 選「徐碼·L」，切到中文後輸入 `/menu` 驗證。回退時還原舊設定、移出新增檔案並重新部署。
+## 安裝與更新
 
-以下是上游方案說明。Windows 的功能與按鍵請以本節為準。
+1. 備份 Rime 使用者目錄。使用含 **librime-lua**、OpenCC、朙月拼音（`luna_pinyin`）及五筆畫（`stroke`）的發行版。Windows 日常使用長期保留的 [develop/windows 分支](https://github.com/codelllc09/rime-xuma-L/tree/develop/windows)，經使用者確認後才合併至 `main`。
+2. 將倉庫根目錄的方案、詞典及符號表（`*.yaml`）和 `lua/` 合入使用者目錄。小狼毫預設爲 `%APPDATA%\Rime`，IBus 爲 `~/.config/ibus/rime`，Fcitx 5 爲 `~/.local/share/fcitx5/rime`。保留本機學習庫、外觀和個人補丁。兩端均使用 `lua/xuma_l_ace/` 和 `xuma_l_symbols.yaml`，保留舊 QS 的 `lua/ace/` 及原符號表。
+3. **首次安裝**將 [default.yaml](templates/default.yaml) 和 [luna_pinyin.yaml](templates/luna_pinyin.yaml) 分別複製爲使用者目錄中的 `default.custom.yaml`、`luna_pinyin.custom.yaml`。已有補丁時只合併所需項目，確認 `schema_list` 包含 `xuma_L`、`luna_pinyin`。需要保留舊 QS 時也保留 `xuma_qshare`，可參考 [QS 相容補丁](windows/qs.yaml) 合入 `xuma_qshare.custom.yaml`。
+4. 從輸入法選單重新部署，按 F4 選「徐碼·L」，切至中文，輸入 `help/` 查看本機快捷鍵。預設 12 模式下，`wbmh` 首選「字典」，`nfgw` 可驗證「國／国」切換。回退時還原備份並重新部署。
+
+Linux 使用 `/add` 時還須在使用者目錄保留 `tools/`（含可寫的 `dict_pipeline/` 及 `log/`）。「入庫重跑」依賴可執行的 `tools/handpick_commit.sh` 和完整的[詞頻語料](tools/dict_pipeline/corpus/README.md)，新環境請先按說明備齊。日常打字無須重建詞典。
+
+在倉庫根目錄執行 `lua tests/test_platform.lua`（Lua 5.3 以上或 `texlua`）可檢查平臺判斷、按鍵與說明選單。
 
 # 简介
 
@@ -109,7 +105,7 @@ Linux 可改用 `python3`。WSL 的 Python 會辨識為 Linux。若在 WSL 中�
 - `/dx` + 数字：金额大写（支持两位小数）
 - `/menu`：**二级设置菜单**——分类（词长/注解/注解·反查/简繁/字符集/非简/标点）→ 取值，
   数字选择即生效并退出，Esc/⌫ 返回上级；现值带 ✓ 标记
-- `/add`：**加词两段式**——逐字打出缺词 → 敲 `/add` → 候选尾部列出连缀词（4/3/2 字降序），
+- **僅 Linux** 的 `/add` 可收詞。逐字打出缺詞 → 敲 `/add` → 候選尾部列出連綴詞（4/3/2 字降序），
   选中即入暂存；再敲 `/add` 选「入庫重跑」固化为词条并自动重排、部署
   （收词后可直接按 `s` 入库重跑、`x` 清空暂存）。词形＝实际上屏的繁体形
 - `env/` 环境变量展开；`help/` 快捷键速查
@@ -125,19 +121,12 @@ Linux 可改用 `python3`。WSL 的 Python 會辨識為 Linux。若在 WSL 中�
 
 - **F4**：打开 Rime 选单——词组长短（全词/124/12/单字）、通打·非简、注解模式都在这里切
   （手机端同此菜单；桌面端另可用 `/menu` 二级菜单）
-- **Super+F**：简繁切换（原 Ctrl+Shift+F，已让给终端搜索）
+- **Ctrl+Shift+F**（Windows）或 **Super+F**（Linux）切換簡繁
 - **Ctrl+Shift+5**：字符集（通用 / 全部）
 - **Ctrl+C**：注解切到指定档；**Ctrl+Shift+C**：注解循环（反查中作用于反查组）
 - 分号 `;`：候选次选；引号 `'`：候选三选
 
-以上均可在配置中自己更改（`xuma_L.schema.yaml` 的 `key_bindings` 节）。
-
-## 方案使用方式
-
-1. 下载本仓库（或复制 `xuma_L.schema.yaml`、`xuma_L.dict.yaml`、`xuma_spelling_pseudo.dict.yaml`、`symbols.yaml`、`lua/` 目录；`luna_pinyin`、`stroke` 依赖 Rime 发行版自带或另装）
-2. Linux：放入 `~/.config/ibus/rime/`，执行 `ibus restart`；Windows：放入用户文件夹后「重新部署」
-3. 依赖 librime-lua 及 librime-xuma-spelling 插件（主流 Rime 发行版已内置前者）
-4. 于Rime选单中将方案切换为「徐碼·L」
+平臺簡繁鍵由 `lua/codelllc09/platform.lua` 設定。次選、三選見 `xuma_L.schema.yaml` 的 `key_bindings`，個人綁定可寫在 `xuma_L.custom.yaml` 的 `key_bindings`。
 
 ## 徐码键位图
 
