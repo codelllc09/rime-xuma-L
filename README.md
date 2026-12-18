@@ -1,10 +1,29 @@
-# 小狼毫 Windows 版
+# 徐碼·L 跨平臺設定
 
-在倉庫根目錄執行 `python windows/export.py ..\weasel-stage --with-qs`，產生獨立部署目錄。未安裝徐碼·QS 時省略 `--with-qs`。需要 Python 3.9 以上，僅用標準庫。匯出不會改動目前的輸入法。
+Windows 的日常開發、測試及部署使用長期保留的 `develop/windows` 分支。需要整合時才將確認過的改動合併到 `main`，合併後繼續保留 Windows 分支。
 
-備份小狼毫使用者資料夾後，將匯出目錄的內容合併進去。已有個人補丁時先比對，保留自己的外觀與其他定製。選「重新部署」，按 F4 選「徐碼·L」，按 Shift 進中文，再用 `/menu`、`/date` 和 `nfgw` 驗證。回退時還原變更前的設定、移出新增檔案並重新部署，保留最新學習資料。
+在倉庫根目錄執行以下命令。需要 Python 3.9 以上，僅用標準庫。程式依執行 Python 的系統選擇設定，匯出到新目錄，若目錄已存在會停止。匯出不會直接改動輸入法。
 
-Windows 版按 Ctrl+Shift+F 切換簡繁。兩側 Shift 會提交當前編碼並切換中西文，Caps Lock 不切換。Lua 模組與符號表採獨立名稱。略過 Linux 的 WezTerm 狀態通知及 `/add` 收詞流程。下文保留上游方案說明，Windows 請以本節為準。
+```sh
+python export_rime.py ../rime-stage
+```
+
+Linux 可改用 `python3`。WSL 的 Python 會辨識為 Linux。若在 WSL 中替小狼毫準備檔案，加上 `--platform windows`。反向匯出可用 `--platform linux`。
+
+| 項目 | Windows 小狼毫 | Linux Fcitx 5 或 IBus |
+|---|---|---|
+| 方案清單 | 徐碼·L、朙月拼音，可加舊版 QS | 朙月拼音、徐碼·L |
+| 簡繁切換 | Ctrl+Shift+F | Super+F |
+| Lua 與符號表 | 獨立名稱，避開 QS 同名模組 | 保留上游名稱 |
+| WezTerm 狀態聯動及 `/add` | 不匯出 | 保留，入庫重排需要另備語料 |
+
+兩端共用主詞典、擴展拼音及詞序，每頁 7 項。兩側 Shift 提交當前編碼並切換中西文，Caps Lock 不切換。
+
+- **Windows**　已有徐碼·QS 時執行 `python export_rime.py ..\weasel-stage --with-qs`。舊入口 `python windows/export.py ..\weasel-stage --with-qs` 仍可使用。未安裝 QS 時省略 `--with-qs`。
+- **Linux**　保留原有方案與腳本。匯出檔案包含收詞工具，不含私有語料、暫存、快取及歷史日誌。已有可用詞頻管道時保留原有 `tools/` 及本機詞典。新環境需先按[語料說明](tools/dict_pipeline/corpus/README.md)備齊資料，再使用「入庫重跑」。從 Windows 複製到 Linux 時，需確認 `tools/handpick_commit.sh` 可執行。
+- **部署**　先備份使用者資料夾。比對已有的個人補丁、詞庫及工具後再合併匯出內容，保留本機學習資料和外觀。用輸入法選單重新部署，按 F4 選「徐碼·L」，切到中文後輸入 `/menu` 驗證。回退時還原舊設定、移出新增檔案並重新部署。
+
+以下是上游方案說明。Windows 的功能與按鍵請以本節為準。
 
 # 简介
 

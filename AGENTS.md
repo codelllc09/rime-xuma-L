@@ -33,6 +33,10 @@
 **分支約定**：意願台（`wishd.py`／`wishd_ui.py`）在 **`ui` 分支**上開發；
 `main` 保持方案本體（schema／lua／詞典／工具鏈／防護）的穩定狀態。
 
+- Windows 日常修改、測試、部署和推送使用長期保留的 `develop/windows`。
+  僅在使用者確定要合併時整合至 `main`，合併後保留 `develop/windows`，不刪除或清理。
+  Windows 上的方案改動優先遵循本條。
+
 - UI 改動 → 在 `ui` 上提交，push 到 `origin/ui`（CI 同樣跑全電池與隱私門禁）
 - 方案本體改動 → 在 `main` 上做；需要時 `git switch ui && git merge main` 同步
 - 前端穩定後再 `git switch main && git merge ui` 合回

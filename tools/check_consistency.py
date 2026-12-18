@@ -191,7 +191,7 @@ def battery_checks():
 # 原則：任何寫盤腳本，要麼接 _ledger 留痕，要麼在此明說「爲什麼不用記」。
 # 未聲明的寫盤者即敗——防「新寫盤點悄悄長出來、日誌面卻沒跟上」。
 WRITER_EXEMPT = {
-    'export.py': '小狼毫匯出只在新目錄產生可再生的部署副本，不改動原始資料',
+    'export_rime.py': '跨平臺匯出只在新目錄產生可再生的部署副本，不改動原始資料',
     'check_consistency.py': '門禁自身：只寫臨時目錄（worktree/tempfile），不改任何數據',
     'gen_no_simple_data.py': '產物 no_simple_data.lua 已入庫（git 提交即歷史）；另有 --verify 零漂移閉環',
     'gen_pinyin_tone.py': '產物 pinyin_tone.lua 已入庫（git 提交即歷史）；輸入漂移由⑦溯源電池兜底',
