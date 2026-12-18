@@ -29,10 +29,17 @@ local function cn_year(y)
   return s
 end
 
+-- Windows 的 os.time 無法表示 1900-01-31。用公曆日序也能避開夏令時。
+local before_month = {0,31,59,90,120,151,181,212,243,273,304,334}
+local function ordinal(year, month, day)
+  local y = year - 1
+  local leap = year % 4 == 0 and (year % 100 ~= 0 or year % 400 == 0)
+  return 365*y + math.floor(y/4) - math.floor(y/100) + math.floor(y/400)
+    + before_month[month] + day + ((month > 2 and leap) and 1 or 0)
+end
+
 local function solar2lunar(sy, sm, sd)
-  local days = os.time({ year = sy, month = sm, day = sd, hour = 12 })
-      - os.time({ year = 1900, month = 1, day = 31, hour = 12 })
-  days = math.floor(days / 86400 + 0.5)
+  local days = ordinal(sy, sm, sd) - ordinal(1900, 1, 31)
   local y = 1900
   while L[y] do
     if days < L[y][1] then
