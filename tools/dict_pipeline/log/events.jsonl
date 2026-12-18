@@ -415,3 +415,5 @@
 {"ts": "2026-11-15T18:25:01", "actor": "migrate_local.py", "action": "遷移", "path": "lua/codelllc09/tools/dict_pipeline/spool_pending.txt", "detail": "舊版同文回收暫存連到新的共用暫存。", "tracked": false}
 {"ts": "2026-11-15T18:25:01", "actor": "cli", "action": "交接", "path": "tmp/DIR-MIGRATION-REVIEW.md", "detail": "將獨立工作區的驗收報告留存至正式工作區。", "tracked": false}
 {"ts": "2026-11-15T18:25:59", "actor": "cli", "action": "部署", "path": "fcitx5", "detail": "合併 tools 目錄遷移後重新部署 Fcitx 5 Rime，已確認徐碼編譯完成。", "tracked": true}
+{"ts": "2026-12-18T18:47:04", "actor": "cli", "action": "審查", "path": "tmp/windows-review-6012f98.md", "detail": "Windows 小狼毫獨立審查及答覆，取證 6012f98，無新增 P0/P1", "tracked": false}
+{"ts": "2026-12-18T18:47:04", "actor": "cli", "action": "部署", "path": "windows/export.py", "detail": "小狼毫 0.17.4，徐碼·L 與 QS 並行，重載部署結果驗證三方案，引擎錯誤 0，舊 QS 淨室編譯有 2 筆既有資料錯誤", "tracked": true}
