@@ -418,3 +418,5 @@
 {"ts": "2026-12-18T18:47:04", "actor": "cli", "action": "審查", "path": "tmp/windows-review-6012f98.md", "detail": "Windows 小狼毫獨立審查及答覆，取證 6012f98，無新增 P0/P1", "tracked": false}
 {"ts": "2026-12-18T18:47:04", "actor": "cli", "action": "部署", "path": "windows/export.py", "detail": "小狼毫 0.17.4，徐碼·L 與 QS 並行，重載部署結果驗證三方案，引擎錯誤 0，舊 QS 淨室編譯有 2 筆既有資料錯誤", "tracked": true}
 {"ts": "2026-12-18T19:13:10", "actor": "cli", "action": "審查", "path": "tmp/windows-review-21fe514.md", "detail": "跨平臺匯出 21fe514 獨立複核，兩端各 4 項測試通過，雙向匯出內容一致", "tracked": false}
+{"ts": "2026-12-18T20:21:37", "actor": "cli", "action": "審查", "path": "tmp/windows-review-c20815a.md", "detail": "執行期平臺辨識及舊方案移除，三輪獨立審查至 c20815a，兩項 P1 已複核關閉，未發現其他 P0 或 P1。", "tracked": false}
+{"ts": "2026-12-18T20:21:37", "actor": "cli", "action": "部署", "path": "xuma_L.schema.yaml", "detail": "小狼毫 0.17.4 僅保留徐碼·L 與朙月拼音，已備份原目錄。Windows 實際部署產物重載及 Debian 引擎各 0 筆錯誤，42 碼無漂移。Linux 收詞以替身驗證，未重排。", "tracked": true}
