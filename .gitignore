@@ -104,6 +104,5 @@ luna_pinyin.custom.yaml
 !/lua/xuma_l_ace/lib/*.lua
 !/xuma_l_symbols.yaml
 !/tests/test_platform.lua
-!/windows/qs.yaml
 weasel.custom.yaml
-xuma_qshare.custom.yaml
+xuma_L.custom.yaml

@@ -50,4 +50,42 @@ check('\\', nil, false, win, unix)
 check('/', 'Linux', true, unix, win)
 check('/', 'FreeBSD', false, unix, win)
 check('/', nil, false, unix, win)
+
+-- Linux 純方案與無語料安裝，入庫操作不得啓動外部命令。
+local state = { tools_dir = function() return 'tools' end,
+                menu = { { kind = 'commit' }, { kind = 'clear' } } }
+local files, commands = {}, {}
+local env = setmetatable({
+  require = function(name)
+    if name == 'codelllc09/platform' then return { linux = true } end
+    assert(name == 'codelllc09/add_state')
+    return state
+  end,
+  io = { open = function(path, mode)
+    local text = files[path]
+    if mode ~= 'r' or not text then return nil end
+    return { read = function() return text:sub(1, 1) end,
+             lines = function() return text:gmatch('[^\n]+') end,
+             close = function() return true end }
+  end },
+  os = { execute = function(cmd) commands[#commands + 1] = cmd; return true end },
+}, { __index = _G })
+local process = assert(loadfile('lua/codelllc09/add_word_proc.lua', 't', env))()
+local ctx = { input = '/add', clear = function() end, push_input = function() end }
+local function action(key, hint)
+  assert(process({ repr = function() return key end }, { engine = { context = ctx } }) == 1)
+  assert(state.banner:find(hint, 1, true))
+end
+action('x', '無法清空')
+action('s', '未安裝')
+files['tools/handpick_commit.sh'] = '#!/bin/bash'
+local corpus = 'tools/dict_pipeline/corpus/'
+action('s', '語料不齊')
+files[corpus .. 'SHA256SUMS'] = 'aa  sources/a\nbb  sources/b\n'
+files[corpus .. 'sources/a'] = 'a'
+action('s', '語料不齊')
+assert(#commands == 0)
+files[corpus .. 'sources/b'] = 'b'
+action('s', '已提交')
+assert(#commands == 1)
 print('platform tests passed')

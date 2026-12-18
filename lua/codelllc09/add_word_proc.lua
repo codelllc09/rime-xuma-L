@@ -18,6 +18,36 @@ local TOOLS = state.tools_dir()
 local SPOOL  = TOOLS .. '/dict_pipeline/spool_pending.txt'
 local COMMIT = TOOLS .. '/handpick_commit.sh'
 
+-- 純方案安裝可能沒有工具，公開倉庫也不含語料。只在要求入庫時
+-- 檢查清單中的檔案是否在場，避免無語料重排或提前清空暫存。
+local function readable(path)
+  local f = io.open(path, 'r')
+  if not f then return false end
+  local first = f:read(1)
+  f:close()
+  return first ~= nil
+end
+
+local function corpus_available()
+  local base = TOOLS .. '/dict_pipeline/corpus/'
+  local manifest = io.open(base .. 'SHA256SUMS', 'r')
+  if not manifest then return false end
+  local found = false
+  for line in manifest:lines() do
+    local path = line:match('^%x+%s+%*?(sources/[^\r\n]+)')
+    if path then
+      found = readable(base .. path)
+      if not found then break end
+    end
+  end
+  manifest:close()
+  return found
+end
+
+local function shell_quote(path)
+  return "'" .. path:gsub("'", "'\\''") .. "'"
+end
+
 local function append_spool(w)
   local seen = {}
   local f = io.open(SPOOL, 'r')
@@ -31,9 +61,8 @@ local function append_spool(w)
   if seen[w] then return false end
   local g = io.open(SPOOL, 'a')
   if not g then return false end
-  g:write(w .. '\n')
-  g:close()
-  return true
+  local written = g:write(w .. '\n')
+  return g:close() and written ~= nil
 end
 
 local function processor(key, env)
@@ -78,13 +107,20 @@ local function processor(key, env)
       state.banner = '✗ ' .. item.text .. ' 暫存寫入失敗（或已在暫存）'
     end
   elseif item.kind == 'clear' then
-    io.open(SPOOL, 'w'):close()
-    state.banner = '暫存已清空'
+    local f = io.open(SPOOL, 'w')
+    state.banner = f and f:close() and '暫存已清空' or '✗ 無法清空暫存，請檢查目錄與權限'
   elseif item.kind == 'commit' then
-    -- 非阻塞後臺執行：合併暫存 → 重跑詞頻管道 → 部署（約 1 分鐘，引擎會重啓）
-    os.execute('nohup "' .. COMMIT .. '" >>"' .. TOOLS ..
-               '/dict_pipeline/log/add_commit.log" 2>&1 &')
-    state.banner = '入庫重跑已啓動（約 1 分鐘，輸入法將自動重啓）'
+    if not readable(COMMIT) then
+      state.banner = '✗ 未安裝收詞工具'
+    elseif not corpus_available() then
+      state.banner = '✗ 語料不齊，未執行入庫重跑'
+    else
+      local log = TOOLS .. '/dict_pipeline/log/add_commit.log'
+      local cmd = shell_quote(COMMIT)
+      local ok = os.execute('test -x ' .. cmd .. ' && (nohup ' .. cmd ..
+                            ' </dev/null 2>&1 &) >>' .. shell_quote(log))
+      state.banner = ok and '已提交入庫重跑，請查閱日誌' or '✗ 請檢查收詞工具與日誌權限'
+    end
   else -- noop：橫幅/指引項，選中即關閉
     ctx:clear()
     return K_ACCEPTED

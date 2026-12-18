@@ -13,9 +13,10 @@ Lua 先檢查路徑分隔符，再於非 Windows 系統讀取 `/proc/sys/kernel/
 ## 安裝與更新
 
 1. 備份 Rime 使用者目錄。使用含 **librime-lua**、OpenCC、朙月拼音（`luna_pinyin`）及五筆畫（`stroke`）的發行版。Windows 日常使用長期保留的 [develop/windows 分支](https://github.com/codelllc09/rime-xuma-L/tree/develop/windows)，經使用者確認後才合併至 `main`。
-2. 將倉庫根目錄的方案、詞典及符號表（`*.yaml`）和 `lua/` 合入使用者目錄。小狼毫預設爲 `%APPDATA%\Rime`，IBus 爲 `~/.config/ibus/rime`，Fcitx 5 爲 `~/.local/share/fcitx5/rime`。保留本機學習庫、外觀和個人補丁。兩端均使用 `lua/xuma_l_ace/` 和 `xuma_l_symbols.yaml`，保留舊 QS 的 `lua/ace/` 及原符號表。
-3. **首次安裝**將 [default.yaml](templates/default.yaml) 和 [luna_pinyin.yaml](templates/luna_pinyin.yaml) 分別複製爲使用者目錄中的 `default.custom.yaml`、`luna_pinyin.custom.yaml`。已有補丁時只合併所需項目，確認 `schema_list` 包含 `xuma_L`、`luna_pinyin`。需要保留舊 QS 時也保留 `xuma_qshare`，可參考 [QS 相容補丁](windows/qs.yaml) 合入 `xuma_qshare.custom.yaml`。
-4. 從輸入法選單重新部署，按 F4 選「徐碼·L」，切至中文，輸入 `help/` 查看本機快捷鍵。預設 12 模式下，`wbmh` 首選「字典」，`nfgw` 可驗證「國／国」切換。回退時還原備份並重新部署。
+2. 將倉庫根目錄的方案、詞典及符號表（`*.yaml`）和 `lua/` 合入使用者目錄。小狼毫預設爲 `%APPDATA%\Rime`，IBus 爲 `~/.config/ibus/rime`，Fcitx 5 爲 `~/.local/share/fcitx5/rime`。保留本機學習庫、外觀和個人補丁。兩端均使用 `lua/xuma_l_ace/` 和 `xuma_l_symbols.yaml`。
+3. **首次安裝**將 [default.yaml](templates/default.yaml) 和 [luna_pinyin.yaml](templates/luna_pinyin.yaml) 分別複製爲使用者目錄中的 `default.custom.yaml`、`luna_pinyin.custom.yaml`。已有補丁時只合併所需項目，確認 `schema_list` 包含 `xuma_L`、`luna_pinyin`。
+4. **升級時保留原有方案順序**。Rime 在載入方案的 Lua 前已選好首個方案。全新安裝的共用範本以徐碼·L 爲首選，若要延續原 Linux 匯出器的朙月拼音優先順序，將 `schema_list` 中的 `luna_pinyin` 放在 `xuma_L` 前。
+5. 從輸入法選單重新部署，按 F4 選「徐碼·L」，切至中文，輸入 `help/` 查看本機快捷鍵。預設 12 模式下，`wbmh` 首選「字典」，`nfgw` 可驗證「國／国」切換。回退時還原備份並重新部署。
 
 Linux 使用 `/add` 時還須在使用者目錄保留 `tools/`（含可寫的 `dict_pipeline/` 及 `log/`）。「入庫重跑」依賴可執行的 `tools/handpick_commit.sh` 和完整的[詞頻語料](tools/dict_pipeline/corpus/README.md)，新環境請先按說明備齊。日常打字無須重建詞典。
 

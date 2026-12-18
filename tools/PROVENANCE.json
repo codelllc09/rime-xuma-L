@@ -83,7 +83,7 @@
         },
         {
           "count": 1,
-          "digest": "2aed45744dcecb11b6960d77a96a25de1f8ad05730e0393683025c8707d9c84a",
+          "digest": "819bd2c345e53fdee693796ad3be8fc7c4702ce5304cf1f8f8b07533d65950d6",
           "ignored_count": 0,
           "kind": "glob",
           "pattern": "xuma_L.schema.yaml"

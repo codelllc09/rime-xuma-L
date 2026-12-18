@@ -1,6 +1,5 @@
 # Rime schema settings
-# ★★★ 詞頻重排測試方案（2026-09-07）：dictionary=xuma_L，由 gen_freq_dict.py 流水線生成
-#    與 xuma_qshare 唯一差異＝詞典指向；確認可行後可整體替換或廢棄
+# 徐碼·L 共用方案，詞典 xuma_L 由 gen_freq_dict.py 生成。
 # encoding: utf-8
 
 schema:
@@ -25,9 +24,6 @@ schema:
     - xuma_spelling_pseudo
     - luna_pinyin
     - stroke
-
-# __patch 已清（2026-11-04）：xuma_qshare.custom:/patch? 與 symbols:/patch? 均解析
-# 為空（前者已入 legacy/，後者 2026-09-08 已從 symbols.yaml 移除），帶 ? 可選項不報錯，純歷史殘留。
 
 switches:
  # - options: [ gb2312, gbk, big5, utf8 ]
@@ -94,8 +90,8 @@ engine:
   processors:
     - lua_processor@*codelllc09/mode_hint
     - ascii_composer
+    - lua_processor@*codelllc09/add_word_proc  # 先處理 /add 的 s、x，避免 recognizer 當成符號編碼
     - recognizer
-    - lua_processor@*codelllc09/add_word_proc  # /add 菜单选键拦截（数字/空格/分号/引号），选中即动作不上屏
     - lua_processor@*codelllc09/menu_proc  # /menu 二級設定菜單選鍵攔截（2026-11-05）
     - lua_processor@*xuma_l_ace/xuma_spelling*processor
     - lua_processor@*codelllc09/platform*processor
